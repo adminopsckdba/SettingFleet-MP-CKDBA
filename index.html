@@ -774,7 +774,6 @@ function parseSupportItems(pages) {
       if (t.t === 'Hari' && !out.hari) out.hari = nx(l.a, k);
       if (t.t === 'Shift' && !out.shift) out.shift = nx(l.a, k);
     }));
-    // kolom tabel dari baris header "UNIT OPERATOR SN"
     const hd = lines.find(l => l.a.filter(t => t.t === 'UNIT').length >= 3);
     if (!hd) return;
     const cx = hd.a.filter(t => t.t === 'UNIT').map(t => t.x);
@@ -811,7 +810,6 @@ function parseSupportItems(pages) {
   out.ok = /SETTING SUPPORT|SUPPORT EQUIPMENT/i.test(all) || SUP_SECS.some(s => out.sec[s[0]].length);
   return out;
 }
-
 
 let SUP = null, supView = 'unit', supEdit = null, supMsg = '', supTmr = null;
 const supNorm = o => {
@@ -886,7 +884,6 @@ function supRow(k, i, x) {
       ${x.ket ? `<span class="sn">${esc(x.ket)}</span>` : ''}
     </div><button class="more-btn" data-a="sup_edit" data-k="${k}" data-i="${i}">✎</button></div>`;
 }
-
 
 function supDays(tgl = SUP.tgl) {
   const MO = { januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6, juli: 7, agustus: 8, september: 9, oktober: 10, november: 11, desember: 12 };
@@ -1405,14 +1402,12 @@ document.addEventListener('click', e => {
   render(); save();
 });
 
-
 const tc = s => s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.])\w/g, c => c.toUpperCase()) : s;
 
 function parseItems(pages, prevTgl) {
   const L = [], SP = [], WS = [], STB = [], SIA = [], TM = [], WELL = [], warn = [];
   let hari = '', tgl = '', sh = '', txt = '';
-  const NUM = /^\d{5,8}$/, RX = 623, LX = 575;
-  const joinN = a => tc(a.join(' ').trim());
+  const NUM = /^\d{5,8}$/, RX = 602, LX = 556;
   pages.forEach(items => {
     const T = [];
     items.forEach(it => {
@@ -1439,7 +1434,6 @@ function parseItems(pages, prevTgl) {
       const lo = i => cx[i] - 15, hi = i => i < cx.length - 1 ? cx[i + 1] - 15 : LX;
       const inC = (t, i) => t.x >= lo(i) && t.x < hi(i);
       const nextY = heads[b + 1] ? heads[b + 1].y : -1e9;
-      // lokasi (baris tepat di atas header)
       const above = lines.filter(l => l.y > hd.y && l.y < hd.y + 18);
       const locL = above.find(l => l.a.some(t => t.t === 'LOCATION'));
       const disL = above.find(l => l.a.some(t => /DISPOSAL$/.test(t.t)));
@@ -1448,7 +1442,7 @@ function parseItems(pages, prevTgl) {
         if (locL) { const ts = locL.a.filter(t => inC(t, i)); const k = ts.findIndex(t => t.t === 'LOCATION'); if (k >= 0) a = ts.slice(k + 1).map(t => t.t).join(' '); }
         if (disL) { const ts = disL.a.filter(t => inC(t, i) && !/^(pd|cw.*|\d+)$/i.test(t.t)); const k = ts.findIndex(t => /DISPOSAL$/.test(t.t)); if (k >= 0) d = ts.slice(k).map(t => t.t.replace(/^.*(DISPOSAL)$/, '$1')).join(' '); }
         if (d === 'DISPOSAL') d = '';
-        return [a, d.replace(/^DISPOSAL DISPOSAL/, 'DISPOSAL')].filter(Boolean).join(' / ');
+        return [a, d.replace(/^DISPOSAL DISPOSAL/, 'DISPOSAL')].filter(Boolean).join(' / ').replace(/\bBREAKDOWN\b/gi, '').trim();
       };
       const body = lines.filter(l => l.y < hd.y && l.y > nextY);
       const tot = body.findIndex(l => l.a.some(t => t.t === 'Total' && t.x < LX));
@@ -1457,7 +1451,7 @@ function parseItems(pages, prevTgl) {
       const cols = cx.map((_, i) => ({ loader: null, h: [] }));
       rows.forEach((l, ri) => {
         cols.forEach((c, i) => {
-          const A = l.a.filter(t => inC(t, i));
+          const A = l.a.filter(t => inC(t, i) && t.x < LX - 2);
           if (ri === 0) {
             const k = A.findIndex(t => /^X?CE\d{4}$/.test(t.t));
             if (k >= 0) {
@@ -1491,8 +1485,8 @@ function parseItems(pages, prevTgl) {
       });
     });
 
-    /* ---------- tabel kecil BD/WS (x 575-623) ---------- */
-    lines.forEach(l => l.a.forEach((t, k) => { if (t.x >= LX && t.x < RX && /^CO\d{3,4}$/.test(t.t)) WS.push(t.t); }));
+    /* ---------- tabel kecil BD/WS (x LX-RX) ---------- */
+    lines.forEach(l => l.a.forEach(t => { if (t.x >= LX && t.x < RX && /^CO\d{3,4}$/.test(t.t)) WS.push(t.t); }));
 
     /* ---------- panel kanan ---------- */
     let sec = '', prev = '773/775';
@@ -1529,9 +1523,13 @@ function parseItems(pages, prevTgl) {
       else if (sec === 'sia') SIA.push({ n, sn, role, pos });
     });
   });
-  return { hari, tgl, sh, txt, L, SP, WS: [...new Set(WS)], STB, SIA, TM, WELL, warn };
+  const wsUnique = [...new Set(WS)];
+  const wsSet = new Set(wsUnique);
+  L.forEach(l => {
+    l.h = l.h.filter(h => !wsSet.has(h.u));
+  });
+  return { hari, tgl, sh, txt, L, SP, WS: wsUnique, STB, SIA, TM, WELL, warn };
 }
-
 
 async function parsePDF(buf) {
   if (typeof pdfjsLib === 'undefined') throw new Error('Pembaca PDF gagal dimuat. Cek koneksi internet lalu muat ulang.');
