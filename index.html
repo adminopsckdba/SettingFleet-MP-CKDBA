@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SETTING FLEET MP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#111f35">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<style>
+:root{
+  --bg:#eef2f7;--card:#ffffff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;
+  --navy:#111f35;--navy2:#1b2a44;--amb:#f59e0b;--grn:#059669;--red:#dc2626;--blu:#2563eb;
+}
+:root.dark{
+  --bg:#0b1220;--card:#162238;--ink:#e8eefc;--mut:#94a3b8;--line:#2a3a56;
+  --navy:#0f172a;--navy2:#1e293b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);
+  font:14px/1.38 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding:8px 8px calc(76px + env(safe-area-inset-bottom,0px));
+}
+.hd{background:var(--navy);color:#fff;border-radius:16px;padding:11px 12px;margin-bottom:8px}
+.row{display:flex;gap:6px;align-items:center}
+.logo{height:38px;width:auto;border-radius:7px;background:#fff;padding:2px;flex-shrink:0}
+.ic{background:var(--amb);color:#451a03;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.hd h1{font-size:15px;margin:0}
+.hd small{color:#94a3b8;font-size:10px}
+.ok{margin-left:auto;background:#064e3b;color:#6ee7b7;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.icon-btn{background:var(--navy2);color:#fff;border:1px solid #2a3a56;border-radius:9px;padding:5px 8px;font-size:12px;cursor:pointer}
+.hd-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.pill{background:var(--navy2);border:1px solid #2a3a56;color:#e2e8f0;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
+label.lbl{display:block;font-size:10px;letter-spacing:.05em;color:var(--mut);margin:8px 0 3px;text-transform:uppercase;font-weight:700}
+input,select{
+  width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:13px;
+}
+.box{background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px;border:1px solid var(--line)}
+.search-bar{display:flex;gap:6px;align-items:center}
+.pdf-btn{background:var(--amb);color:#451a03;font-weight:800;border-radius:10px;padding:8px 10px;font-size:12px;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:7px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border-radius:99px;padding:4px 9px;font-weight:700;font-size:11px;white-space:nowrap;flex-shrink:0}
+.c1{background:var(--navy);color:#fff}.c2{background:#e2e8f0;color:#334155}
+:root.dark .c2{background:#24344f;color:#e2e8f0}
+.c3{background:#fee2e2;color:#b91c1c}.c4{background:#d1fae5;color:#047857}.c5{background:#fef3c7;color:#92400e}
+
+.card{border-radius:14px;overflow:hidden;margin-bottom:8px;border:1px solid var(--line);background:var(--card)}
+.ld{background:var(--navy);padding:9px 10px;color:#fff;display:flex;align-items:center;gap:6px;cursor:pointer}
+.ld-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ld-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ld-code{font-weight:800;font-size:13px;letter-spacing:.02em}
+.ld-code.bd{color:#fca5a5;text-decoration:line-through}
+.ld-op{font-size:12px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-loc{font-size:10px;color:#fcd34d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-badge{background:#0f766e;color:#ccfbf1;border-radius:99px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap}
+.co-badge.warn{background:#b45309;color:#fef3c7}
+.ld-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.ld-btn{background:var(--navy2);border:1px solid #2a3a56;color:#fff;border-radius:8px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.ld-btn.am{background:var(--amb);color:#451a03;border-color:var(--amb)}
+.chev{font-size:11px;color:#94a3b8;transition:transform .15s;margin-left:2px}
+.card.open .chev{transform:rotate(180deg)}
+.ld-body{display:none}
+.card.open .ld-body{display:block}
+
+.hl-row{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.hl-row:last-child{border-bottom:0}
+.co-code{font-weight:800;min-width:60px;font-variant-numeric:tabular-nums;font-size:12px}
+.co-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl-row.bd .co-code,.hl-row.bd .co-name{color:var(--red);text-decoration:line-through}
+.chk{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--mut);font-size:11px;cursor:pointer}
+.chk input{width:16px;height:16px;margin:0}
+.more-btn{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:3px 7px;font-weight:800;font-size:12px;cursor:pointer}
+
+.b{border:0;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit;font-weight:700;font-size:12px}
+.bam{background:var(--amb);color:#451a03}
+.bsw{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.bgr{background:var(--grn);color:#fff}
+.bbl{background:var(--blu);color:#fff}
+.bred{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.bmut{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.wb{width:100%;padding:10px;border-radius:10px;font-size:13px;margin-top:6px}
+
+.ws-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ws-pill{display:inline-flex;align-items:center;gap:5px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:700}
+:root.dark .ws-pill{background:#450a0a;color:#fecaca;border-color:#7f1d1d}
+.ws-pill button{background:none;border:0;color:inherit;font-weight:900;cursor:pointer;padding:0 2px;font-size:13px}
+
+.it{background:var(--bg);border-radius:10px;padding:7px 9px;margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px}
+.it-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.sn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:10px;color:var(--mut)}
+.jb{border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800;white-space:nowrap}
+.jb-ex{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.jb-777{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.jb-773{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+
+/* Shadow Crew */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{border:0;background:none;color:var(--mut);padding:6px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.sh-hdr{background:var(--navy);color:#fff;padding:8px 10px;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sh-sec{padding:8px 10px;border-bottom:1px solid var(--line)}
+.sh-sec:last-child{border-bottom:0}
+.sh-w-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase}
+.sh-time{max-width:74px;padding:3px 6px;font-size:11px;font-weight:700;text-align:center}
+.sh-row{display:flex;align-items:center;gap:5px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.sh-row:last-child{border-bottom:0}
+.sh-u{font-weight:800;min-width:56px;font-variant-numeric:tabular-nums}
+.sh-o{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-x{color:var(--amb);font-weight:900;font-size:11px}
+.sh-rep{background:rgba(16,185,129,.12);color:#047857;border:1px solid #10b981;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root.dark .sh-rep{color:#6ee7b7}
+.sh-rep.empty{background:var(--bg);color:var(--mut);border-color:var(--line)}
+
+pre{background:var(--navy);color:#e2e8f0;border-radius:10px;padding:10px;white-space:pre-wrap;font:11.5px/1.5 ui-monospace,monospace;margin:6px 0}
+.mut{color:var(--mut);font-size:11.5px;margin:3px 0}
+details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mut);padding:5px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details .grp{display:grid;gap:6px;margin-top:6px}
+
+/* Bottom Nav */
+.nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;
+  background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));z-index:20;
+}
+.nav button{
+  background:none;border:0;border-radius:10px;padding:6px 2px;cursor:pointer;
+  color:var(--mut);font:600 10.5px/1.15 system-ui,sans-serif;display:grid;gap:2px;place-items:center;
+}
+.nav button.on{background:rgba(245,158,11,.16);color:#b45309;font-weight:800}
+:root.dark .nav button.on{color:#fcd34d}
+.nav .ni{font-size:15px}
+
+/* Bottom Sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet>div{
+  background:var(--card);width:100%;max-width:560px;max-height:84vh;overflow:auto;
+  border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:7px;
+}
+.prio{background:rgba(16,185,129,.1);border:1px solid #10b981;border-radius:10px;padding:8px;display:grid;gap:5px}
+.prio-title{font-size:11px;font-weight:800;color:#047857;display:flex;justify-content:space-between;align-items:center}
+:root.dark .prio-title{color:#6ee7b7}
+.opt-row{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;width:100%}
+.hid{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbw25vINZyqkkL2PS2hXIWjQ9wNcLHPDQPRus95ZZskbTR-EbZLR5vLBHCSLBWib1yPe/exec';
+
+// Bridge agar kode google.script.run tetap jalan di GitHub Pages
+if (typeof google === 'undefined' || !google.script || !google.script.run) {
+  const makeRunner = (onOk, onErr) => {
+    const callGet = action =>
+      fetch(`${API_URL}?action=${action}`)
+        .then(r => r.json())
+        .then(res => { if (!res.ok) throw new Error(res.error || 'Error API'); onOk && onOk(res.data); })
+        .catch(err => onErr && onErr(err));
+
+    const callPost = (action, payload) =>
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      })
+        .then(r => r.json())
+        .then(res => { if (!res.ok) throw new Error(res.error || 'Error API'); onOk && onOk(res.data); })
+        .catch(err => onErr && onErr(err));
+
+    return {
+      withSuccessHandler: fn => makeRunner(fn, onErr),
+      withFailureHandler: fn => makeRunner(onOk, fn),
+      loadState:   ()     => callGet('loadState'),
+      loadSupport: ()     => callGet('loadSupport'),
+      loadRoster:  ()     => callGet('loadRoster'),
+      saveState:   json   => callPost('saveState', json),
+      saveSupport: json   => callPost('saveSupport', json),
+      logWA:       text   => callPost('logWA', text)
+    };
+  };
+  window.google = { script: { run: makeRunner(null, null) } };
+}
+
+const ROLES = ['773/775', '777', 'Excavator'];
+const SRC = {
+  tgl: 'Kamis, 17 Desember 2026', shift: 'NS', jam: '18.00',
+  l: [
+    { u: 'CE5241', n: 'Eko Deddy Effendy', loc: 'PIT MERANTI / DISPOSAL ULIN', bd: false, h: [
+      ['CO4406', 'Apriansyah'], ['CO4152', 'Dindy Wijayanto'], ['CO4153', 'Suri Rizki Efendi'],
+      ['CO4347', 'Markus Ramma'], ['CO4090', 'Fransiskus Paulino'], ['CO4215', 'Benyamin Palimbunga']
+    ]},
+    { u: 'CE5207', n: 'Muhammad', loc: 'PIT MERANTI / DISPOSAL ULIN', bd: false, h: [
+      ['CO4349', 'Muhammad Soleh'], ['CO4332', 'Sadraxc Agustinus'], ['CO3175', 'Aan Saputra'],
+      ['CO2342', 'Ahmad Rizki Ananda'], ['CO2315', 'Rodi Irwan'], ['CO2331', 'Muhammad Fadhil Ihsan']
+    ]},
+    { u: 'CE4274', n: 'Brodenalson', loc: 'PIT MERANTI / DISPOSAL ULIN', bd: false, h: [
+      ['CO2311', 'Fahrizal Mahendra'], ['CO2428', 'Muhammad Alif'], ['CO2435', 'Efan Amriyano'],
+      ['CO2453', 'Rahmadi'], ['CO2414', 'Ramadani'], ['CO3192', 'Muhammad Redo Arrahman']
+    ]},
+    { u: 'CE5249', n: 'Aris Dwi Suprianto', loc: 'PIT MERANTI / DISPOSAL ULIN', bd: false, h: [
+      ['CO4370', 'Geraldo Resto Guru'], ['CO4368', 'Argi Sandi'], ['CO4336', 'Maulana Yusuf'],
+      ['CO4403', 'Rinus Paramba'], ['CO4404', 'Edy Sunaryono']
+    ]}
+  ].map(l => ({ ...l, h: l.h.map(x => ({ u: x[0], n: x[1], sn: '', bd: false })) })),
+  sp: [
+    ['Ali Usman', '61031', 'Excavator'],
+    ['Muhammad Sarwani', '62511', '777'],
+    ['Muhammad Fadillah', '11000620', '777'],
+    ['Abdul Malik', '43903', '773/775'],
+    ['Ochkran Baso', '11007414', '773/775'],
+    ['Beni Sanjaya', '11011310', '777'],
+    ['Masrani', '11011466', '773/775'],
+    ['Robet Febryanto Sutandi', '11011351', '777'],
+    ['Ahmad Rafiki', '11008627', '773/775']
+  ].map(x => ({ n: x[0], sn: x[1], role: x[2] })),
+  ws: ['CO2316', 'CO3286', 'CO3185', 'CO4482'],
+  stb: [
+    { u: 'CO2435', n: 'Rodi Irwan', sn: '11011285', pos: 'MASJID WS' },
+    { u: 'CO2453', n: 'Ahmad Rizki Ananda', sn: '11008626', pos: 'MASJID WS' },
+    { u: 'CO2311', n: 'Muhammad Sampurno', sn: '52323', pos: 'MASJID WS' },
+    { u: 'CO2414', n: 'Indra Willi Yanto', sn: '11011373', pos: 'FRONT' },
+    { u: 'CO2428', n: 'Aan Saputra', sn: '11005291', pos: 'FRONT' }
+  ],
+  incl: false, inclStb: false,
+  sh: null
+};
+
+function defaultSh(shift, nWin = 2) {
+  const isNS = (shift || 'DS').toUpperCase() === 'NS';
+  const times = nWin === 1
+    ? [isNS ? '00.00' : '12.00']
+    : nWin === 2
+      ? (isNS ? ['00.00', '02.00'] : ['12.00', '14.00'])
+      : (isNS ? ['23.00', '00.30', '02.00'] : ['11.00', '12.30', '14.00']);
+  return {
+    win: nWin,
+    team: 'Pit Meranti',
+    loc: 'PIT Meranti - OPD Ulin',
+    pos: 'DI JALUR FUEL BAWAH MASJID',
+    times,
+    ex: [[], [], []],
+    co: [[], [], []]
+  };
+}
+
+let S = JSON.parse(JSON.stringify(SRC));
+let S0 = JSON.parse(JSON.stringify(SRC));
+let tab = 'fleet';
+let openLoaders = new Set();
+let modal = null;
+let q = '';
+let msg = 'Upload PDF awal shift untuk memperbarui data.';
+let roster = { loaded: false, loading: false, err: '', bulan: '', tahun: '', days: [], rows: [] };
+let rQ = '', rEqp = '', rShift1 = '', rShift2 = '', rDay = new Date().getDate(), rDay2 = new Date().getDate() + 1;
+const LOGO = '';
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+let dirty = false, tmr = null, stat = '', lastRaw = '';
+
+if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+
+const norm = s => {
+  s.stb = s.stb || [];
+  s.sp = (s.sp || []).map(x => ({ n: x.n || '', sn: x.sn || '', role: x.role || '773/775', note: x.note || '' }));
+  ['sia', 'tm', 'well'].forEach(k => { s[k] = (s[k] || []).map(x => ({ n: x.n || '', sn: x.sn || '', role: x.role || '', pos: x.pos || '' })); });
+  s.ws = s.ws || [];
+  s.l = (s.l || []).map(l => ({ ...l, sn: l.sn || '', bd: !!l.bd, loc: l.loc || '', h: (l.h || []).map(h => ({ u: h.u || '', n: h.n || '', sn: h.sn || '', bd: !!h.bd, pos: h.pos || '' })) }));
+  if (!s.sh) s.sh = defaultSh(s.shift, 2);
+  s.sh.ex = s.sh.ex || [[], [], []];
+  s.sh.co = s.sh.co || [[], [], []];
+  s.sh.times = s.sh.times || defaultSh(s.shift, s.sh.win || 2).times;
+  return s;
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const gv = id => (document.getElementById(id)?.value || '').trim();
+const setStat = t => { stat = t; const e = document.getElementById('ok'); if (e) e.textContent = t; };
+const roleCls = r => r === 'Excavator' ? 'jb-ex' : r === '777' ? 'jb-777' : 'jb-773';
+const copyTxt = async t => {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    try {
+      const x = document.createElement('textarea'); x.value = t;
+      document.body.appendChild(x); x.select();
+      const ok = document.execCommand('copy'); x.remove(); return ok;
+    } catch (e2) { return false; }
+  }
+};
+
+const applyRaw = r => {
+  lastRaw = r;
+  if (!r) {
+    S = norm({ tgl: '', shift: 'DS', jam: '', l: [], sp: [], ws: [], stb: [], incl: false, inclStb: false, sh: defaultSh('DS', 2) });
+    S0 = JSON.parse(JSON.stringify(S));
+    msg = 'Belum ada data. Upload PDF awal shift.';
+    return;
+  }
+  const st = JSON.parse(r);
+  S = norm(st.S); S0 = norm(st.S0 || st.S);
+};
+
+if (GAS) {
+  applyRaw(''); msg = 'Memuat data dari server…';
+  google.script.run
+    .withSuccessHandler(r => { try { applyRaw(r); if (r) msg = ''; } catch (e) { msg = '⚠️ Data server rusak: ' + e.message; } render(); })
+    .withFailureHandler(e => { msg = '⚠️ ' + e.message; render(); })
+    .loadState();
+  setInterval(() => {
+    const ae = document.activeElement;
+    if (dirty || (ae && /INPUT|SELECT/.test(ae.tagName))) return;
+    google.script.run.withSuccessHandler(r => {
+      if (r && r !== lastRaw && !dirty) { applyRaw(r); render(); }
+    }).loadState();
+  }, 25000);
+} else {
+  try {
+    const s = localStorage.getItem('fleet_v3'), s0 = localStorage.getItem('fleet0_v3');
+    if (s) S = JSON.parse(s);
+    if (s0) S0 = JSON.parse(s0);
+  } catch (e) {}
+  S = norm(S); S0 = norm(S0);
+}
+
+const save = () => {
+  if (GAS) {
+    dirty = true; setStat('Menyimpan…'); clearTimeout(tmr);
+    tmr = setTimeout(() => {
+      const pl = JSON.stringify({ S, S0 });
+      google.script.run
+        .withSuccessHandler(r => { dirty = false; lastRaw = pl; setStat('Tersimpan ✓ ' + ((r && r.at) || '')); })
+        .withFailureHandler(e => { setStat('⚠️ Gagal: ' + e.message); })
+        .saveState(pl);
+    }, 1000);
+    return;
+  }
+  try {
+    localStorage.setItem('fleet_v3', JSON.stringify(S));
+    localStorage.setItem('fleet0_v3', JSON.stringify(S0));
+  } catch (e) {}
+};
+
+function wa() {
+  let t = `*Settingan Fleet CK - DBA*\n*${S.tgl} Shift ${S.shift}*\n*Update Per Jam ${S.jam}*\n`;
+  S.l.forEach(l => {
+    t += `\n> ${l.u} ${l.n}${l.bd ? ' (BD)' : ''}\n`;
+    l.h.forEach(h => t += `${h.u} ${h.n}${h.bd ? ' (BD)' : ''}\n`);
+  });
+  if (S.ws.length) t += `\n*BD/WS:* ${S.ws.join(', ')}\n`;
+  if (S.inclStb && S.stb.length) t += `\n*STANDBY*\n` + S.stb.map(s => `${s.u} ${s.n}${s.pos ? ' (' + s.pos + ')' : ''}`).join('\n') + '\n';
+  if (S.incl && S.sp.length) t += `\n*SPARE*\n` + S.sp.map(s => `${s.n}${s.role ? ' [' + s.role + ']' : ''}`).join('\n') + '\n';
+  return t.trim();
+}
+
+function waShadow() {
+  const sh = S.sh, nW = sh.win || 2;
+  const lbl = ['PERTAMA', 'KEDUA', 'KETIGA'];
+  let t = `*Dear Team ${sh.team || 'Pit Meranti'}*\n*Terlampir Shadow Fleet OB ${nW} Windows*\n*${(S.tgl || '').toUpperCase()} (${S.shift})*\n\n${sh.loc || ''}\n----------------\n`;
+  for (let w = 0; w < nW; w++) {
+    t += `PERGANTIAN *${lbl[w]} JAM ${sh.times[w] || '--.--'}*\n`;
+    const ex = sh.ex[w] || [];
+    if (!ex.length) t += `-\n`;
+    else ex.forEach((r, idx) => { t += `${idx + 1}. ${r.u} ${r.op} X *${(r.rep || 'TBD').toUpperCase()}*\n`; });
+    t += `\n`;
+  }
+  t += `----------------\n\n`;
+  for (let w = 0; w < nW; w++) {
+    t += `PERGANTIAN *${lbl[w]} JAM ${sh.times[w] || '--.--'}* ${sh.pos || ''}\n`;
+    const co = sh.co[w] || [];
+    if (!co.length) t += `-\n`;
+    else co.forEach((r, idx) => { t += `${idx + 1}. ${r.u} ${r.op} X *${(r.rep || 'TBD').toUpperCase()}*\n`; });
+    t += `\n`;
+  }
+  t += `Note :\n1. Fleet yang Continue Shadow Crew berdasarkan keputusan Team Supervisor setelah koordinasi dengan Team Man Power\n2. Pergantian OHT di ${sh.pos || 'Masjid WS'}\n3. Pergantian Excavator jam ${sh.times.slice(0, nW).join(' / ')}\n\nTerima kasih\nMVC JUARA\nKEEP SPIRIT & SAFETY FIRST`;
+  return t.trim();
+}
+
+function stats() {
+  const hs = S.l.flatMap(l => l.h);
+  return `<span class="chip c1">Exca: ${S.l.length}</span>` +
+         `<span class="chip c2">OHT Aktif: ${hs.filter(h => !h.bd).length}</span>` +
+         `<span class="chip c3">BD: ${hs.filter(h => h.bd).length + S.ws.length}</span>` +
+         `<span class="chip c5">STB: ${S.stb.length}</span>` +
+         `<span class="chip c4">Spare: ${S.sp.length}</span>`;
+}
+
+function sortedSpares(preferRole) {
+  return S.sp.map((s, k) => ({ s, k })).sort((a, b) => {
+    const am = a.s.role === preferRole ? 0 : 1;
+    const bm = b.s.role === preferRole ? 0 : 1;
+    return am - bm || a.k - b.k;
+  });
+}
+
+function shadowPool(kind, w) {
+  const pool = [];
+  if (w > 0) {
+    for (let prev = w - 1; prev >= 0; prev--) {
+      const list = S.sh[kind][prev] || [];
+      list.forEach(r => { if (r.op) pool.push({ n: r.op, tag: `Ex-W${prev + 1} · ${r.u}` }); });
+    }
+  }
+  const spList = kind === 'ex' ? sortedSpares('Excavator') : S.sp.map((s, k) => ({ s, k }));
+  spList.forEach(({ s }) => {
+    pool.push({ n: s.n, sn: s.sn, tag: `Spare · ${s.role || '-'}` });
+  });
+  return pool;
+}
+
+function renderFleet() {
+  const m = q.toLowerCase();
+  const cards = S.l.map((l, i) => {
+    const totalCO = l.h.length;
+    const aktifCO = l.h.filter(h => !h.bd).length;
+    const hasBD = aktifCO !== totalCO;
+    const hs = l.h.map((h, j) => ({ h, j })).filter(({ h }) => !m || (h.u + h.n + l.u + l.n).toLowerCase().includes(m));
+    if (m && !hs.length) return '';
+    const isOpen = openLoaders.has(i) || !!m;
+    return `<div class="card ${isOpen ? 'open' : ''}">
+      <div class="ld" data-a="tog" data-i="${i}">
+        <div class="ld-main">
+          <div class="ld-top">
+            <span class="ld-code ${l.bd ? 'bd' : ''}">${esc(l.u)}</span>
+            <span class="co-badge ${hasBD ? 'warn' : ''}">${hasBD ? `${aktifCO}/${totalCO}` : totalCO} CO</span>
+            <span class="ld-op">· ${esc(l.n || '-')}</span>${rc(l.n, l.sn)}
+          </div>
+          ${l.loc ? `<div class="ld-loc">${esc(l.loc)}</div>` : ''}
+        </div>
+        <div class="ld-actions">
+          <button class="ld-btn am" data-a="addh" data-i="${i}" title="Tambah Hauler">+CO</button>
+          <button class="ld-btn" data-a="lmenu" data-i="${i}" title="Menu Loader">···</button>
+          <span class="chev">▼</span>
+        </div>
+      </div>
+      <div class="ld-body">
+        ${hs.map(({ h, j }) => `<div class="hl-row ${h.bd ? 'bd' : ''}">
+          <span class="co-code">${esc(h.u)}</span>
+          <span class="co-name">${esc(h.n || '-')}${h.pos ? ` <small class="mut">· ${esc(h.pos)}</small>` : ''}</span>${rc(h.n, h.sn)}
+          <label class="chk"><input type="checkbox" data-k="hbd" data-i="${i}" data-j="${j}" ${h.bd ? 'checked' : ''}>BD</label>
+          <button class="more-btn" data-a="hmenu" data-i="${i}" data-j="${j}">···</button>
+        </div>`).join('') || `<div class="hl-row"><span class="mut">Belum ada hauler di fleet ini.</span></div>`}
+      </div>
+    </div>`;
+  }).join('') || `<div class="box"><p class="mut">Belum ada fleet. Upload PDF atau tekan + Tambah Fleet.</p></div>`;
+
+  return `<div class="box">
+    <div class="search-bar">
+      <label class="pdf-btn">📄 PDF<input type="file" id="pdf" accept="application/pdf" hidden></label>
+      <input id="q" placeholder="Cari unit (4090, 5241) / nama..." value="${esc(q)}">
+    </div>
+    <p class="mut" id="msg" style="margin:5px 0 0">${esc(msg)}</p>
+    <div class="chips" id="chips">${stats()}</div>
+  </div>
+  <button class="b bbl wb" style="margin:0 0 8px" data-a="openaddfleet">+ Tambah Fleet (Exca Baru)</button>
+  ${cards}`;
+}
+
+function renderStb() {
+  return `<div class="card" style="padding:10px">
+    <div class="row" style="justify-content:space-between">
+      <b>BD / Workshop (${S.ws.length})</b>
+      <button class="b bred" style="padding:4px 8px;font-size:11px" data-a="openaddws">+ Tambah BD/WS</button>
+    </div>
+    <div class="ws-pills">
+      ${S.ws.map((u, i) => `<span class="ws-pill">${esc(u)} <button data-a="wsmenu" data-i="${i}" title="Aksi">···</button></span>`).join('') || '<span class="mut">Kosong.</span>'}
+    </div>
+  </div>
+  <div class="card" style="padding:10px;border-color:#fcd34d">
+    <div class="row" style="justify-content:space-between">
+      <b>Standby / STB (${S.stb.length})</b>
+      <label class="chk"><input type="checkbox" data-k="inclStb" ${S.inclStb ? 'checked' : ''}>Masuk WA</label>
+    </div>
+    ${S.stb.map((s, i) => `<div class="it">
+      <div class="it-main">
+        <b>${esc(s.u)}</b><span>${esc(s.n || '-')}</span>${rc(s.n, s.sn)}
+        ${s.pos ? `<span class="sn">${esc(s.pos)}</span>` : ''}
+      </div>
+      <button class="more-btn" data-a="stbmenu" data-i="${i}">···</button>
+    </div>`).join('') || '<p class="mut">Belum ada unit STB.</p>'}
+    <details style="margin-top:6px">
+      <summary>+ Tambah STB</summary>
+      <div class="grp">
+        <div class="row"><input id="tu" placeholder="Unit (CO...)" style="max-width:100px"><input id="tn" placeholder="Nama Operator"></div>
+        <div class="row"><input id="ts" placeholder="SN" style="max-width:110px"><input id="tp" placeholder="Posisi (MASJID WS / FRONT)"></div>
+        <button class="b bam" data-a="addstb">Simpan STB</button>
+      </div>
+    </details>
+  </div>`;
+}
+
+function infoCard(title, key, color) {
+  const a = S[key] || [];
+  return `<div class="card" style="padding:10px;border-color:${color}">
+    <b>${title} (${a.length})</b>
+    ${a.map((p, i) => `<div class="it"><div class="it-main"><b>${esc(p.n)}</b>${rc(p.n, p.sn)}
+      ${p.role ? `<span class="jb ${roleCls(p.role)}">${esc(p.role)}</span>` : ''}
+      <span class="sn">SN: ${esc(p.sn || '-')}</span>${p.pos ? `<span class="sn">${esc(p.pos)}</span>` : ''}</div>
+      <button class="more-btn" data-a="infodel" data-key="${key}" data-i="${i}" title="Hapus">×</button></div>`).join('') || '<p class="mut">Kosong.</p>'}
+  </div>`;
+}
+
+function renderSpare() {
+  return infoCard('Wellness di Office', 'well', '#86efac') + infoCard('SIA Operator', 'sia', '#fca5a5') + infoCard('Traffic Man', 'tm', '#93c5fd') + `<div class="card" style="padding:10px;border-color:#6ee7b7">
+    <div class="row" style="justify-content:space-between">
+      <b style="color:#047857">Spare Operator (${S.sp.length})</b>
+      <label class="chk"><input type="checkbox" data-k="incl" ${S.incl ? 'checked' : ''}>Masuk WA</label>
+    </div>
+    ${S.sp.map((s, i) => `<div class="it">
+      <div class="it-main">
+        <span style="color:#10b981">●</span>
+        <b>${esc(s.n)}</b>${rc(s.n, s.sn)}
+        <span class="jb ${roleCls(s.role)}">${esc(s.role || '773/775')}</span>
+        <span class="sn">SN: ${esc(s.sn || '-')}</span>
+        ${s.note ? `<span class="sn">${esc(s.note)}</span>` : ''}
+      </div>
+      <button class="more-btn" data-a="spmenu" data-i="${i}">···</button>
+    </div>`).join('') || '<p class="mut">Daftar spare kosong.</p>'}
+    <details style="margin-top:6px">
+      <summary>+ Tambah Spare Operator</summary>
+      <div class="grp">
+        <div class="row"><input id="sn1" placeholder="Nama Spare Operator"><input id="sn2" placeholder="SN" style="max-width:105px"></div>
+        <select id="sn3">${ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}</select>
+        <button class="b bam" data-a="addsp">Simpan Spare</button>
+      </div>
+    </details>
+  </div>`;
+}
+
+function renderShadow() {
+  const sh = S.sh, nW = sh.win || 2;
+  const lbl = ['W1 · Pertama', 'W2 · Kedua', 'W3 · Ketiga'];
+  const exCard = `<div class="card">
+    <div class="sh-hdr"><span>🚜 Excavator / Loader (Terpisah)</span></div>
+    ${Array.from({ length: nW }, (_, w) => `
+      <div class="sh-sec">
+        <div class="sh-w-title">
+          <span>${lbl[w]}</span>
+          <div class="row">
+            <input class="sh-time" data-k="sht" data-i="${w}" value="${esc(sh.times[w] || '')}" placeholder="Jam">
+            <button class="b bam" style="padding:3px 7px;font-size:10.5px" data-a="shadd" data-kind="ex" data-w="${w}">+ CE</button>
+          </div>
+        </div>
+        ${(sh.ex[w] || []).map((r, idx) => `<div class="sh-row">
+          <span class="sh-u">${esc(r.u)}</span>
+          <span class="sh-o">${esc(r.op)}</span>${rc(r.op, '')}
+          <span class="sh-x">X</span>
+          <button class="sh-rep ${r.rep ? '' : 'empty'}" data-a="shpick" data-kind="ex" data-w="${w}" data-idx="${idx}">${esc(r.rep || 'Pengganti')}</button>
+          <button class="more-btn" data-a="shdel" data-kind="ex" data-w="${w}" data-idx="${idx}" title="Hapus">×</button>
+        </div>`).join('') || '<div class="mut">Belum ada Exca di window ini.</div>'}
+      </div>
+    `).join('')}
+  </div>`;
+
+  const coCards = Array.from({ length: nW }, (_, w) => `
+    <div class="card">
+      <div class="sh-hdr">
+        <span>🚚 Hauler / OHT · ${lbl[w]} (${esc(sh.times[w] || '--.--')})</span>
+        <button class="b bam" style="padding:3px 8px;font-size:10.5px" data-a="shadd" data-kind="co" data-w="${w}">+ CO</button>
+      </div>
+      <div class="sh-sec">
+        ${(sh.co[w] || []).map((r, idx) => `<div class="sh-row">
+          <span class="sh-u">${esc(r.u)}</span>
+          <span class="sh-o">${esc(r.op)}</span>${rc(r.op, '')}
+          <span class="sh-x">X</span>
+          <button class="sh-rep ${r.rep ? '' : 'empty'}" data-a="shpick" data-kind="co" data-w="${w}" data-idx="${idx}">${esc(r.rep || 'Pengganti')}</button>
+          <button class="more-btn" data-a="shdel" data-kind="co" data-w="${w}" data-idx="${idx}" title="Hapus">×</button>
+        </div>`).join('') || '<div class="mut">Belum ada CO di window ini. Ketuk + CO untuk menambah.</div>'}
+      </div>
+    </div>
+  `).join('');
+
+  return `<div class="box">
+    <div class="row" style="justify-content:space-between;margin-bottom:7px">
+      <b>Shadow Crew (OB)</b>
+      <div class="seg">
+        ${[1, 2, 3].map(n => `<button class="${nW === n ? 'on' : ''}" data-a="shwin" data-n="${n}">${n}W</button>`).join('')}
+      </div>
+    </div>
+    <details>
+      <summary>⚙️ Pengaturan Header &amp; Lokasi Shadow</summary>
+      <div class="grp">
+        <input data-k="sh_team" value="${esc(sh.team)}" placeholder="Tim (Pit Meranti)">
+        <input data-k="sh_loc" value="${esc(sh.loc)}" placeholder="Lokasi (PIT Meranti - OPD Ulin)">
+        <input data-k="sh_pos" value="${esc(sh.pos)}" placeholder="Titik Ganti OHT">
+      </div>
+    </details>
+  </div>
+  ${exCard}
+  ${coCards}
+  <div class="box">
+    <b>Output WA Shadow Crew</b>
+    <pre id="wash">${esc(waShadow())}</pre>
+    <button class="b bgr wb" data-a="copysh">Salin Teks Shadow WA</button>
+    <button class="b bam wb" data-a="sendsh">Kirim Shadow ke WhatsApp</button>
+  </div>`;
+}
+
+function fetchRoster(force) {
+  if (!GAS) {
+    roster.err = 'Mode lokal: jalankan melalui Web App Google Apps Script untuk membaca sheet ROSTER KERJA.';
+    render();
+    return;
+  }
+  if (roster.loading || (roster.loaded && !force)) return;
+  roster.loading = true;
+  roster.err = '';
+  render();
+  google.script.run
+    .withSuccessHandler(res => {
+      roster = {
+        loaded: true, loading: false, err: '',
+        bulan: res.bulan || '', tahun: res.tahun || '',
+        days: res.days || [], rows: res.rows || []
+      };
+      if (roster.days.length) {
+        if (!roster.days.includes(rDay)) rDay = roster.days[0];
+        const nextCandidate = roster.days.includes(rDay + 1) ? rDay + 1 : roster.days[Math.min(1, roster.days.length - 1)];
+        if (!roster.days.includes(rDay2)) rDay2 = nextCandidate;
+      }
+      render();
+    })
+    .withFailureHandler(e => {
+      roster.loading = false;
+      roster.err = (e && e.message) ? e.message : 'Gagal membaca ROSTER KERJA.';
+      render();
+    })
+    .loadRoster();
+}
+
+function shiftBadgeCls(sh) {
+  if (sh === 'DS') return 'c4';
+  if (sh === 'NS') return 'c1';
+  if (sh === 'OFF' || sh === 'OF' || sh === 'AL') return 'c3';
+  if (sh === 'FB' || sh === 'WD' || sh === 'WN') return 'c5';
+  return 'c2';
+}
+
+function renderRoster() {
+  if (roster.loading) {
+    return `<div class="box"><p class="mut">Memuat data dari sheet <b>ROSTER KERJA</b>...</p></div>`;
+  }
+  if (roster.err) {
+    return `<div class="box">
+      <p class="mut" style="color:var(--red)">⚠️ ${esc(roster.err)}</p>
+      <button class="b bbl wb" data-a="r_reload">↻ Coba Muat Ulang</button>
+    </div>`;
+  }
+
+  const eqpList = [...new Set(roster.rows.map(r => r.eqp).filter(Boolean))].sort();
+  const shiftOpts1 = [...new Set(roster.rows.map(r => (r.shifts && r.shifts[rDay]) || '').filter(Boolean))].sort();
+  const shiftOpts2 = [...new Set(roster.rows.map(r => (r.shifts && r.shifts[rDay2]) || '').filter(Boolean))].sort();
+
+  const pairCounts = {};
+  roster.rows.forEach(r => {
+    if (rEqp && r.eqp !== rEqp) return;
+    const s1 = (r.shifts && r.shifts[rDay]) || '-';
+    const s2 = (r.shifts && r.shifts[rDay2]) || '-';
+    const key = `${s1}→${s2}`;
+    pairCounts[key] = (pairCounts[key] || 0) + 1;
+  });
+
+  const m = rQ.toLowerCase();
+  const filtered = roster.rows.filter(r => {
+    if (rEqp && r.eqp !== rEqp) return false;
+    const s1 = (r.shifts && r.shifts[rDay]) || '-';
+    const s2 = (r.shifts && r.shifts[rDay2]) || '-';
+    if (rShift1 && s1 !== rShift1) return false;
+    if (rShift2 && s2 !== rShift2) return false;
+    if (m && !(r.nama + ' ' + r.sn + ' ' + r.eqp + ' ' + s1 + ' ' + s2).toLowerCase().includes(m)) return false;
+    return true;
+  });
+
+  const chips = Object.entries(pairCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([k, v]) => `<span class="chip c2" style="cursor:pointer" data-a="r_pair" data-p="${esc(k)}">${esc(k)}: ${v}</span>`)
+    .join('');
+
+  return `<div class="box">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <b>Roster Kerja ${roster.bulan ? `· ${esc(roster.bulan)} ${esc(roster.tahun)}` : ''}</b>
+      <button class="b bmut" style="padding:4px 8px;font-size:11px" data-a="r_reload">↻ Refresh</button>
+    </div>
+    <div class="row" style="margin-bottom:6px">
+      <select id="r_day">
+        ${roster.days.map(d => `<option value="${d}" ${d === rDay ? 'selected' : ''}>Tgl A: ${d}</option>`).join('')}
+      </select>
+      <select id="r_shift1" style="max-width:116px">
+        <option value="">Shift Tgl A</option>
+        ${shiftOpts1.map(s => `<option value="${esc(s)}" ${s === rShift1 ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="row" style="margin-bottom:6px">
+      <select id="r_day2">
+        ${roster.days.map(d => `<option value="${d}" ${d === rDay2 ? 'selected' : ''}>Tgl B: ${d}</option>`).join('')}
+      </select>
+      <select id="r_shift2" style="max-width:116px">
+        <option value="">Shift Tgl B</option>
+        ${shiftOpts2.map(s => `<option value="${esc(s)}" ${s === rShift2 ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="row">
+      <select id="r_eqp">
+        <option value="">Semua EqpID</option>
+        ${eqpList.map(eq => `<option value="${esc(eq)}" ${eq === rEqp ? 'selected' : ''}>${esc(eq)}</option>`).join('')}
+      </select>
+      <input id="r_q" placeholder="Cari nama / SN..." value="${esc(rQ)}">
+      ${(rShift1 || rShift2 || rEqp || rQ) ? `<button class="b bred" style="padding:8px 9px;font-size:11px;white-space:nowrap" data-a="r_reset">Reset ×</button>` : ''}
+    </div>
+    <div class="chips" style="margin-top:7px">${chips || '<span class="mut">Tidak ada data</span>'}</div>
+  </div>
+  <div class="card" style="padding:8px 10px">
+    <div class="row" style="justify-content:space-between;margin-bottom:4px">
+      <b style="font-size:12px">Menampilkan ${filtered.length} karyawan</b>
+      <span class="mut">Tgl ${rDay} (${rShift1 || 'All'}) → ${rDay2} (${rShift2 || 'All'})</span>
+    </div>
+    ${filtered.map(r => {
+      const s1 = (r.shifts && r.shifts[rDay]) || '-';
+      const s2 = (r.shifts && r.shifts[rDay2]) || '-';
+      return `<div class="it">
+        <div class="it-main">
+          <b>${esc(r.nama)}</b>
+          <span class="sn">SN: ${esc(r.sn || '-')}</span>
+          ${r.eqp ? `<span class="sn">${esc(r.eqp)}</span>` : ''}
+        </div>
+        <div class="row" style="gap:4px;flex-shrink:0">
+          <span class="chip ${shiftBadgeCls(s1)}" style="font-size:10px;padding:3px 7px" title="Tgl ${rDay}">${esc(s1)}</span>
+          <span class="chip ${shiftBadgeCls(s2)}" style="font-size:10px;padding:3px 7px" title="Tgl ${rDay2}">${esc(s2)}</span>
+        </div>
+      </div>`;
+    }).join('') || '<p class="mut">Tidak ada karyawan yang cocok dengan filter.</p>'}
+  </div>`;
+}
+
+const SUP_SECS = [
+  ['exc340', 'EXCAVATOR 340/345', /^EXCAVATOR 340/],
+  ['exc330', 'EXCAVATOR 330 / 320', /^EXCAVATOR 330/],
+  ['d10', 'DOZER D10', /^DOZER D10/],
+  ['d9', 'DOZER D9', /^DOZER D9/],
+  ['d8', 'DOZER D8', /^DOZER D8/],
+  ['d6', 'DOZER D6', /^DOZER D6/],
+  ['grader', 'GRADER', /^GRADER/],
+  ['wt', 'WATER TRUCK', /^WATER TRUCK/],
+  ['compact', 'COMPACT', /^COMPACT/],
+  ['lowboy', 'LOWBOY', /^LOWBOY/],
+  ['arr', 'UNIT ARR & STB', /^UNIT ARR/],
+  ['spare', 'SPARE SUPPEQ', /^SPARE SUPP/],
+  ['well', 'WELLNESS DI OFFICE', /^WELLNESS/],
+  ['sia', 'SIA OPERATOR', /^SIA OPERATOR/]
+];
+function parseSupportItems(pages) {
+  const tc = s => s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.])\w/g, c => c.toUpperCase()) : s;
+  const out = { hari: '', tgl: '', shift: '', sec: {}, ok: false };
+  SUP_SECS.forEach(s => out.sec[s[0]] = []);
+  const NUM = /^\d{5,8}$/, POSK = /^(PM|BD|MASJID|DISPOSAL|FRONT|AREA|STB|WS)$/;
+  let all = '';
+  pages.forEach(items => {
+    const T = [];
+    items.forEach(it => {
+      const s = it.str; if (!s.trim()) return;
+      const re = /\S+/g; let m;
+      while (m = re.exec(s)) T.push({ t: m[0], x: it.x + it.w * m.index / s.length, y: it.y });
+    });
+    const lines = [];
+    T.forEach(t => { const l = lines.find(l => Math.abs(l.y - t.y) < 2.2); l ? l.a.push(t) : lines.push({ y: t.y, a: [t] }); });
+    lines.forEach(l => l.a.sort((a, b) => a.x - b.x));
+    lines.sort((a, b) => b.y - a.y);
+    all += lines.map(l => l.a.map(t => t.t).join(' ')).join('\n') + '\n';
+    const nx = (A, k) => { for (let i = k + 1; i < A.length; i++) if (A[i].t !== ':') return A[i].t; return ''; };
+    lines.forEach(l => l.a.forEach((t, k) => {
+      if (t.t === 'Hari' && !out.hari) out.hari = nx(l.a, k);
+      if (t.t === 'Shift' && !out.shift) out.shift = nx(l.a, k);
+    }));
+    // kolom tabel dari baris header "UNIT OPERATOR SN"
+    const hd = lines.find(l => l.a.filter(t => t.t === 'UNIT').length >= 3);
+    if (!hd) return;
+    const cx = hd.a.filter(t => t.t === 'UNIT').map(t => t.x);
+    const lo = i => cx[i] - 15, hi = i => i < cx.length - 1 ? cx[i + 1] - 15 : 1e9;
+    cx.forEach((_, g) => {
+      let sec = '';
+      lines.forEach(l => {
+        const A = l.a.filter(t => t.x >= lo(g) && t.x < hi(g));
+        if (!A.length || l.y > hd.y + 8) return;
+        const txt = A.map(t => t.t).join(' ');
+        if (/^(NOTE|Dibuat|Diterima|LEAD|JALUR)/.test(txt) || /^:/.test(txt)) { sec = ''; return; }
+        const ti = SUP_SECS.find(s => s[2].test(txt));
+        if (ti) { sec = ti[0]; return; }
+        if (!sec || A[0].t === 'UNIT') return;
+        const isU = /^[A-Z]{2,4}\d{3,4}$/.test(A[0].t) || (g === cx.length - 1 && /^(D\d{1,2}|WT)$/.test(A[0].t));
+        let i = 0, u = '';
+        if (isU) { u = A[0].t; i = 1; }
+        else if ((sec === 'well' || sec === 'sia') && A.some(t => NUM.test(t.t))) { const pre = []; while (/^(OHT|777|773\/775|EXCA)$/.test(A[i].t)) pre.push(A[i++].t); u = pre.join(' '); }
+        else return;
+        const nm = [];
+        if (A[i] && A[i].t === '-') i++;
+        else while (i < A.length && !NUM.test(A[i].t) && A[i].t !== 'XMV' && !POSK.test(A[i].t)) nm.push(A[i++].t);
+        const sn = A[i] && NUM.test(A[i].t) ? A[i++].t : '';
+        const pos = [], ket = [];
+        while (i < A.length && A[i].t !== 'XMV') pos.push(A[i++].t);
+        while (i < A.length) ket.push(A[i++].t);
+        const p = pos.join(' ');
+        out.sec[sec].push({ u, n: nm.length ? tc(nm.join(' ')) : '', sn, pos: p, ket: ket.join(' ').replace(/\s*-\s*/, ' - '), bd: /\bBD\b/.test(p) });
+      });
+    });
+  });
+  const dm = all.match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);
+  if (dm) out.tgl = dm[1] + ' ' + dm[2] + ' ' + dm[3];
+  out.ok = /SETTING SUPPORT|SUPPORT EQUIPMENT/i.test(all) || SUP_SECS.some(s => out.sec[s[0]].length);
+  return out;
+}
+
+
+let SUP = null, supView = 'unit', supEdit = null, supMsg = '', supTmr = null;
+const supNorm = o => {
+  o = o || { hari: '', tgl: '', shift: 'DS' }; o.sec = o.sec || {};
+  SUP_SECS.forEach(x => { o.sec[x[0]] = (o.sec[x[0]] || []).map(r => ({ u: r.u || '', n: r.n || '', sn: r.sn || '', pos: r.pos || '', ket: r.ket || '', bd: !!r.bd })); });
+  const w = o.sw || {}, win = w.win === 1 ? 1 : 2;
+  o.sw = {
+    win, loc: w.loc || 'MASJID WS',
+    times: (w.times && w.times.length >= win) ? w.times.slice(0, 2) : defaultSh(o.shift || 'DS', win).times,
+    list: [0, 1].map(k => ((w.list || [])[k] || []).map(r => ({ u: r.u || '', op: r.op || '', rep: r.rep || '', k: r.k || '' })))
+  };
+  return o;
+};
+SUP = supNorm(null);
+if (!GAS) { try { const r = localStorage.getItem('support_v1'); if (r) SUP = supNorm(JSON.parse(r)); } catch (e) {} }
+else google.script.run
+  .withSuccessHandler(r => { try { if (r) SUP = supNorm(JSON.parse(r)); } catch (e) {} render(); })
+  .withFailureHandler(() => {}).loadSupport();
+
+function supSave() {
+  const pl = JSON.stringify(SUP);
+  if (GAS) {
+    clearTimeout(supTmr);
+    supTmr = setTimeout(() => google.script.run
+      .withFailureHandler(e => { supMsg = '⚠️ Gagal simpan: ' + e.message; render(); }).saveSupport(pl), 800);
+    return;
+  }
+  try { localStorage.setItem('support_v1', pl); } catch (e) {}
+}
+
+async function parseSupPDF(buf) {
+  if (typeof pdfjsLib === 'undefined') throw new Error('Pembaca PDF gagal dimuat. Cek koneksi internet lalu muat ulang.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tcn = await (await pdf.getPage(p)).getTextContent();
+    pages.push(tcn.items.map(it => ({ str: it.str, x: it.transform[4], y: it.transform[5], w: it.width })));
+  }
+  const r = parseSupportItems(pages);
+  if (!r.ok) throw new Error('Ini bukan PDF Setting Support Equipment.');
+  return r;
+}
+
+function waSup() {
+  let t = `*Setting Support Equipment CK - DBA*\n*${[SUP.hari, SUP.tgl].filter(Boolean).join(', ')} Shift ${SUP.shift}*\n`;
+  SUP_SECS.forEach(([k, title]) => {
+    const rows = SUP.sec[k]; if (!rows.length) return;
+    t += `\n> ${title}\n` + rows.map(x => `${x.u} ${x.n}`.trim() + (/BD|PM/.test(x.pos) ? ` (${x.pos})` : '')).join('\n') + '\n';
+  });
+  return t.trim();
+}
+
+function supRow(k, i, x) {
+  if (supEdit && supEdit.k === k && supEdit.i === i) {
+    return `<div class="it" style="display:block">
+      <div class="row" style="margin-bottom:5px"><input id="su_u" placeholder="Unit" value="${esc(x.u)}" style="max-width:104px"><input id="su_n" placeholder="Operator" value="${esc(x.n)}"></div>
+      <div class="row" style="margin-bottom:5px"><input id="su_s" placeholder="SN" value="${esc(x.sn)}" style="max-width:104px"><input id="su_p" placeholder="Last position" value="${esc(x.pos)}"></div>
+      <div class="row"><input id="su_k" placeholder="Keterangan (XMV - 9066)" value="${esc(x.ket)}"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="b bgr" data-a="sup_save" data-k="${k}" data-i="${i}">Simpan</button>
+        <button class="b bmut" data-a="sup_cancel">Batal</button>
+        <button class="b bred" style="margin-left:auto" data-a="sup_del" data-k="${k}" data-i="${i}">Hapus</button>
+      </div></div>`;
+  }
+  const pc = x.bd ? 'c3' : /^PM/.test(x.pos) ? 'c5' : x.pos ? 'c4' : 'c2';
+  return `<div class="it"><div class="it-main">
+      <b ${x.bd ? 'style="color:var(--red)"' : ''}>${esc(x.u || '-')}</b>
+      <span ${x.bd ? 'style="color:var(--red);text-decoration:line-through"' : ''}>${esc(x.n || '-')}</span>${supRosterChips(x.n, x.sn)}
+      ${x.sn ? `<span class="sn">SN: ${esc(x.sn)}</span>` : ''}
+      ${x.pos ? `<span class="chip ${pc}" style="font-size:10px;padding:2px 7px">${esc(x.pos)}</span>` : ''}
+      ${x.ket ? `<span class="sn">${esc(x.ket)}</span>` : ''}
+    </div><button class="more-btn" data-a="sup_edit" data-k="${k}" data-i="${i}">✎</button></div>`;
+}
+
+
+function supDays(tgl = SUP.tgl) {
+  const MO = { januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6, juli: 7, agustus: 8, september: 9, oktober: 10, november: 11, desember: 12 };
+  const m = String(tgl || '').match(/(\d{1,2})\s+([A-Za-z]+)/), now = new Date();
+  return { d: m ? +m[1] : now.getDate(), d2: (m ? +m[1] : now.getDate()) + 1, mo: m ? (MO[m[2].toLowerCase()] || 0) : now.getMonth() + 1 };
+}
+function rosterFind(n, sn) {
+  const dg = x => String(x || '').replace(/\D/g, '');
+  if (sn) { const r = roster.rows.find(r => r.sn && dg(r.sn) === dg(sn)); if (r) return r; }
+  const tk = x => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const a = tk(n); if (!a.length) return null;
+  const key = a.join(' ');
+  const ex = roster.rows.find(r => tk(r.nama).join(' ') === key); if (ex) return ex;
+  return roster.rows.find(r => {
+    const b = tk(r.nama), [sh, lg] = a.length <= b.length ? [a, b] : [b, a];
+    return sh.length >= 2 && sh.every(t => lg.includes(t));
+  }) || null;
+}
+function supRosterInfo(n, sn, tgl) {
+  if (!n || !roster.loaded || !roster.rows.length) return null;
+  const { d, d2, mo } = supDays(tgl);
+  if (roster.bulan && mo && +roster.bulan !== mo) return null;
+  const r = rosterFind(n, sn); if (!r) return { miss: true };
+  return { a: (r.shifts && r.shifts[d]) || '-', b: (r.shifts && r.shifts[d2]) || '-' };
+}
+function supRosterChips(n, sn, tgl = SUP.tgl) {
+  const i = supRosterInfo(n, sn, tgl); if (!i) return '';
+  const st = 'font-size:9.5px;padding:2px 6px';
+  if (i.miss) return `<span class="chip c2" style="${st}" title="Nama tidak ditemukan di roster">?</span>`;
+  return `<span class="chip ${shiftBadgeCls(i.a)}" style="${st}" title="Hari ini">${esc(i.a)}</span><span class="chip ${shiftBadgeCls(i.b)}" style="${st}" title="Besok">${esc(i.b)}</span>`;
+}
+const supRosterTxt = (n, sn, tgl = SUP.tgl) => { const i = supRosterInfo(n, sn, tgl); return !i || i.miss ? '' : ` · ${i.a} / ${i.b}`; };
+
+const rc = (n, sn) => supRosterChips(n, sn, S.tgl);
+const rt = (n, sn) => supRosterTxt(n, sn, S.tgl);
+
+function waSupSw() {
+  const sw = SUP.sw, nW = sw.win, lbl = ['PERTAMA', 'KEDUA'];
+  let t = `*Dear Team Support Equipment*\n*Terlampir Pergantian Support Equipment ${nW} Windows*\n*${[SUP.hari, SUP.tgl].filter(Boolean).join(', ').toUpperCase()} (${SUP.shift})*\n\n----------------\n`;
+  for (let w = 0; w < nW; w++) {
+    t += `PERGANTIAN *${lbl[w]} JAM ${sw.times[w] || '--.--'}*${sw.loc ? ' ' + sw.loc : ''}\n`;
+    const l = sw.list[w] || [];
+    if (!l.length) t += `-\n`;
+    else l.forEach((r, i) => { t += `${i + 1}. ${r.u} ${r.op} X *${(r.rep || 'TBD').toUpperCase()}*\n`; });
+    t += `\n`;
+  }
+  return t.trim();
+}
+
+function renderSupSw() {
+  const sw = SUP.sw, nW = sw.win, lbl = ['W1 · Pertama', 'W2 · Kedua'];
+  const cards = Array.from({ length: nW }, (_, w) => `<div class="card">
+    <div class="sh-hdr"><span>🛠️ ${lbl[w]}</span>
+      <div class="row"><input class="sh-time" data-k="supt" data-i="${w}" value="${esc(sw.times[w] || '')}" placeholder="Jam">
+      <button class="b bam" style="padding:3px 8px;font-size:10.5px" data-a="supadd" data-w="${w}">+ Unit</button></div></div>
+    <div class="sh-sec">
+      ${(sw.list[w] || []).map((r, idx) => `<div class="sh-row">
+        <span class="sh-u">${esc(r.u)}</span><span class="sh-o">${esc(r.op)}</span>${supRosterChips(r.op, '')}<span class="sh-x">X</span>
+        <button class="sh-rep ${r.rep ? '' : 'empty'}" data-a="suppick" data-w="${w}" data-idx="${idx}">${esc(r.rep || 'Pengganti')}</button>
+        <button class="more-btn" data-a="supdel" data-w="${w}" data-idx="${idx}" title="Hapus">×</button></div>`).join('') || '<div class="mut">Belum ada unit di window ini. Ketuk + Unit.</div>'}
+    </div></div>`).join('');
+  return `<div class="box">
+    <div class="row" style="justify-content:space-between;margin-bottom:7px"><b>Pergantian Support</b>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr)">${[1, 2].map(n => `<button class="${nW === n ? 'on' : ''}" data-a="supwin" data-n="${n}">${n}W</button>`).join('')}</div></div>
+    <input data-k="supl" value="${esc(sw.loc)}" placeholder="Titik ganti (MASJID WS)">
+    <p class="mut">Pengganti diambil dari Spare Suppeq dan operator yang sudah diganti di window sebelumnya. Chip roster: kiri = shift hari ini, kanan = besok.</p>
+  </div>
+  ${cards}
+  <div class="box"><b>Output WA Pergantian Support</b>
+    <pre id="wasw">${esc(waSupSw())}</pre>
+    <button class="b bgr wb" data-a="supsw_copy">Salin Teks WA</button>
+    <button class="b bam wb" data-a="supsw_send">Kirim ke WhatsApp</button>
+  </div>`;
+}
+
+function renderSupport() {
+  return `<div class="box" style="padding:6px"><div class="seg" style="grid-template-columns:repeat(2,1fr)">
+    <button class="${supView === 'unit' ? 'on' : ''}" data-a="supview" data-v="unit">Unit Support</button>
+    <button class="${supView === 'ganti' ? 'on' : ''}" data-a="supview" data-v="ganti">Pergantian</button></div></div>`
+    + (supView === 'ganti' ? renderSupSw() : renderSupUnits());
+}
+
+function renderSupUnits() {
+  const total = SUP_SECS.reduce((a, x) => a + SUP.sec[x[0]].length, 0);
+  const bdN = SUP_SECS.reduce((a, x) => a + SUP.sec[x[0]].filter(r => r.bd).length, 0);
+  const cards = SUP_SECS.map(([k, title]) => {
+    const rows = SUP.sec[k];
+    return `<div class="card" style="padding:8px 10px">
+      <div class="row" style="justify-content:space-between">
+        <b style="font-size:12px">${esc(title)} <span class="mut">(${rows.length})</span></b>
+        <button class="b bam" style="padding:3px 9px;font-size:11px" data-a="sup_add" data-k="${k}">+ Unit</button>
+      </div>
+      ${rows.map((x, i) => supRow(k, i, x)).join('') || '<p class="mut">Kosong.</p>'}
+    </div>`;
+  }).join('');
+  return `<div class="box">
+    <div class="row" style="justify-content:space-between">
+      <b>🧰 Unit Support</b>
+      <label class="pdf-btn">📄 PDF<input type="file" id="pdfsup" accept="application/pdf" hidden></label>
+    </div>
+    <p class="mut" style="margin:5px 0 0">${esc(supMsg || 'Upload PDF Setting Support Equipment untuk memperbarui data.')}</p>
+    <p class="mut" style="margin:3px 0 0">${roster.loaded ? 'Roster: chip kiri = tgl ' + supDays().d + ', kanan = tgl ' + supDays().d2 : (GAS ? 'Roster sedang dimuat…' : 'Roster tidak tersedia di mode lokal.')}</p>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap">
+      <span class="chip c2">${esc([SUP.hari, SUP.tgl].filter(Boolean).join(', ') || 'Tanggal -')} · ${esc(SUP.shift)}</span>
+      <span class="chip c4">${total} unit</span>${bdN ? `<span class="chip c3">${bdN} BD</span>` : ''}
+    </div>
+  </div>
+  ${cards}
+  <div class="box">
+    <b>Preview Output WhatsApp (Support)</b>
+    <pre id="wasup">${esc(waSup())}</pre>
+    <button class="b bgr wb" data-a="sup_copy">Salin Teks WA</button>
+    <button class="b bam wb" data-a="sup_send">Kirim ke WhatsApp</button>
+    <button class="b bred wb" data-a="sup_clear">🗑️ Kosongkan</button>
+  </div>`;
+}
+
+function renderWA() {
+  return `<div class="box">
+    <b>Preview Output WhatsApp (Fleet)</b>
+    <pre id="wa">${esc(wa())}</pre>
+    <button class="b bgr wb" data-a="copy">Salin Teks WA</button>
+    <button class="b bam wb" data-a="send">Kirim ke WhatsApp</button>
+    <button class="b bsw wb" data-a="reset">↺ Reset ke hasil PDF awal shift</button>
+    <button class="b bred wb" data-a="clear">🗑️ Kosongkan semua</button>
+  </div>`;
+}
+
+function renderModal() {
+  if (!modal) return '';
+  const { type, i, j, kind, w, idx } = modal;
+  let inner = '';
+
+  if (type === 'meta') {
+    inner = `<b>Edit Header Shift</b>
+      <label class="lbl">Tanggal</label><input id="m_tgl" value="${esc(S.tgl)}">
+      <div class="row">
+        <div style="flex:1"><label class="lbl">Shift</label><select id="m_shift"><option ${S.shift === 'DS' ? 'selected' : ''}>DS</option><option ${S.shift === 'NS' ? 'selected' : ''}>NS</option></select></div>
+        <div style="flex:1"><label class="lbl">Jam Update</label><input id="m_jam" value="${esc(S.jam)}"></div>
+      </div>
+      <button class="b bgr wb" data-a="savemeta">Simpan</button>`;
+  } else if (type === 'addfleet') {
+    inner = `<b>Tambah Fleet (Exca Baru)</b>
+      <label class="lbl">Kode Exca / Loader</label><input id="af_u" placeholder="CE5250">
+      <label class="lbl">Nama Operator</label><input id="af_n" placeholder="Nama Operator">
+      <label class="lbl">Lokasi / Disposal</label><input id="af_loc" placeholder="PIT MERANTI / DISPOSAL ULIN">
+      <button class="b bgr wb" data-a="saveaddfleet">Simpan Fleet</button>`;
+  } else if (type === 'lmenu') {
+    const l = S.l[i];
+    inner = `<b>${esc(l.u)} · ${esc(l.n || '-')}</b>
+      <button class="b bgr wb" data-a="lop" data-i="${i}">👤 Ganti Operator Exca</button>
+      <button class="b bsw wb" data-a="ledit" data-i="${i}">✏️ Edit Kode / Nama / Lokasi</button>
+      <button class="b bmut wb" data-a="lbd" data-i="${i}">${l.bd ? '✓ Set Aktif (Hapus BD)' : '⚠️ Tandai BD'}</button>
+      <button class="b bred wb" data-a="ldel" data-i="${i}">🗑️ Hapus Fleet</button>`;
+  } else if (type === 'ledit') {
+    const l = S.l[i];
+    inner = `<b>Edit Loader ${esc(l.u)}</b>
+      <label class="lbl">Kode Exca</label><input id="le_u" value="${esc(l.u)}">
+      <label class="lbl">Operator</label><input id="le_n" value="${esc(l.n)}">
+      <label class="lbl">Lokasi</label><input id="le_loc" value="${esc(l.loc)}">
+      <button class="b bgr wb" data-a="saveledit" data-i="${i}">Simpan</button>`;
+  } else if (type === 'lop') {
+    const l = S.l[i];
+    const spSorted = sortedSpares('Excavator');
+    inner = `<b>Ganti Operator ${esc(l.u)} (${esc(l.n || 'Kosong')})</b>
+      <div class="prio">
+        <div class="prio-title"><span>★ Prioritas: Spare (Excavator di atas)</span><span>${spSorted.length}</span></div>
+        ${spSorted.map(({ s, k }) => `<button class="b ${s.role === 'Excavator' ? 'bgr' : 'bmut'} opt-row" data-a="lop_sp" data-i="${i}" data-k2="${k}">
+          <span>${esc(s.n)} ${rc(s.n, s.sn)}</span><span class="jb ${roleCls(s.role)}">${esc(s.role)}</span>
+        </button>`).join('') || '<span class="mut">Daftar spare kosong</span>'}
+      </div>
+      <details>
+        <summary>Tukar dengan operator Exca lain</summary>
+        <div class="grp">${S.l.map((x, k) => k === i ? '' : `<button class="b bsw opt-row" data-a="lop_ex" data-i="${i}" data-k2="${k}"><span>${esc(x.u)} · ${esc(x.n)}</span></button>`).join('')}</div>
+      </details>`;
+  } else if (type === 'hmenu') {
+    const h = S.l[i].h[j];
+    inner = `<b>${esc(h.u)} · ${esc(h.n || '-')}</b>
+      <button class="b bgr wb" data-a="hop" data-i="${i}" data-j="${j}">👤 Ganti Operator (Prioritas Spare)</button>
+      <button class="b bsw wb" data-a="hsw" data-i="${i}" data-j="${j}">⇄ Switch / Pindah Loader</button>
+      <button class="b bred wb" data-a="htows" data-i="${i}" data-j="${j}">🛠️ Pindah ke BD / Workshop</button>
+      <button class="b bmut wb" data-a="htostb" data-i="${i}" data-j="${j}">⏸️ Pindah ke Standby (STB)</button>
+      <button class="b bmut wb" data-a="hedit" data-i="${i}" data-j="${j}">✏️ Edit Unit &amp; Nama</button>
+      <button class="b bred wb" data-a="hdel" data-i="${i}" data-j="${j}">🗑️ Hapus Hauler</button>`;
+  } else if (type === 'hedit') {
+    const h = S.l[i].h[j];
+    inner = `<b>Edit Hauler</b>
+      <label class="lbl">Kode Unit</label><input id="he_u" value="${esc(h.u)}">
+      <label class="lbl">Nama Operator</label><input id="he_n" value="${esc(h.n)}">
+      <label class="lbl">SN</label><input id="he_sn" value="${esc(h.sn || '')}">
+      <button class="b bgr wb" data-a="savehedit" data-i="${i}" data-j="${j}">Simpan</button>`;
+  } else if (type === 'hop') {
+    const h = S.l[i].h[j];
+    inner = `<b>Ganti Operator ${esc(h.u)} (${esc(h.n || 'Kosong')})</b>
+      <div class="prio">
+        <div class="prio-title"><span>★ Prioritas: Operator Spare</span><span>${S.sp.length}</span></div>
+        ${S.sp.map((s, k) => `<button class="b bgr opt-row" data-a="hop_sp" data-i="${i}" data-j="${j}" data-k2="${k}">
+          <span>${esc(s.n)} ${rc(s.n, s.sn)}</span><span class="jb ${roleCls(s.role)}">${esc(s.role)}</span>
+        </button>`).join('') || '<span class="mut">Daftar spare kosong</span>'}
+      </div>
+      <details>
+        <summary>Opsi lain: STB (${S.stb.length})</summary>
+        <div class="grp">${S.stb.map((s, k) => `<button class="b bsw opt-row" data-a="hop_st" data-i="${i}" data-j="${j}" data-k2="${k}"><span>${esc(s.u)} · ${esc(s.n)}</span><span class="sn">${esc(s.pos || '-')}</span></button>`).join('')}</div>
+      </details>
+      <details>
+        <summary>Tukar dengan operator hauler lain</summary>
+        <div class="grp">${S.l.map((l, x) => l.h.map((o, y) => x === i && y === j ? '' : `<button class="b bmut opt-row" data-a="hop_h" data-i="${i}" data-j="${j}" data-k2="${x}" data-k3="${y}"><span>${esc(o.u)} · ${esc(o.n)}</span></button>`).join('')).join('')}</div>
+      </details>`;
+  } else if (type === 'hsw') {
+    const h = S.l[i].h[j];
+    inner = `<b>Pindahkan ${esc(h.u)} ke:</b>
+      ${S.l.map((l, k) => k === i ? '' : `<button class="b bsw wb" data-a="hmv" data-i="${i}" data-j="${j}" data-k2="${k}">${esc(l.u)} · ${esc(l.n)} (${l.h.length} CO)</button>`).join('')}
+      <button class="b bam wb" data-a="htosp" data-i="${i}" data-j="${j}">Jadikan Spare (hauler keluar)</button>`;
+  } else if (type === 'addws') {
+    inner = `<b>Tambah Unit BD / Workshop</b>
+      <input id="aw_u" placeholder="COxxxx">
+      <button class="b bgr wb" data-a="saveaddws">Simpan</button>`;
+  } else if (type === 'wsmenu') {
+    inner = `<b>BD/WS: ${esc(S.ws[i])}</b>
+      <label class="lbl">Edit Kode Unit</label><input id="ws_u" value="${esc(S.ws[i])}">
+      <button class="b bgr wb" data-a="savews" data-i="${i}">Simpan Edit</button>
+      <button class="b bsw wb" data-a="ws2l" data-i="${i}">⇄ Pasang ke Loader</button>
+      <button class="b bred wb" data-a="wsdel" data-i="${i}">🗑️ Hapus dari BD/WS</button>`;
+  } else if (type === 'ws2l') {
+    inner = `<b>Pasang ${esc(S.ws[i])} ke Loader:</b>
+      ${S.l.map((l, k) => `<button class="b bsw wb" data-a="ws2l_go" data-i="${i}" data-k2="${k}">${esc(l.u)} · ${esc(l.n)}</button>`).join('')}`;
+  } else if (type === 'stbmenu') {
+    const s = S.stb[i];
+    inner = `<b>STB: ${esc(s.u)}</b>
+      <div class="row"><input id="se_u" value="${esc(s.u)}" style="max-width:96px"><input id="se_n" value="${esc(s.n)}"></div>
+      <div class="row"><input id="se_s" value="${esc(s.sn || '')}" placeholder="SN" style="max-width:110px"><input id="se_p" value="${esc(s.pos || '')}" placeholder="Posisi"></div>
+      <button class="b bgr wb" data-a="savestb" data-i="${i}">Simpan Edit</button>
+      <button class="b bsw wb" data-a="stb2l" data-i="${i}">⇄ Pasang ke Loader</button>
+      <button class="b bred wb" data-a="stb2ws" data-i="${i}">🛠️ Pindah ke BD/WS</button>
+      <button class="b bred wb" data-a="stbdel" data-i="${i}">🗑️ Hapus STB</button>`;
+  } else if (type === 'stb2l') {
+    inner = `<b>Pasang ${esc(S.stb[i].u)} ke Loader:</b>
+      ${S.l.map((l, k) => `<button class="b bsw wb" data-a="stb2l_go" data-i="${i}" data-k2="${k}">${esc(l.u)} · ${esc(l.n)}</button>`).join('')}`;
+  } else if (type === 'spmenu') {
+    const s = S.sp[i];
+    inner = `<b>Edit Spare Operator</b>
+      <label class="lbl">Nama</label><input id="spe_n" value="${esc(s.n)}">
+      <label class="lbl">SN</label><input id="spe_s" value="${esc(s.sn || '')}">
+      <label class="lbl">Jabatan</label><select id="spe_r">${ROLES.map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
+      <button class="b bgr wb" data-a="savesp" data-i="${i}">Simpan</button>
+      <button class="b bred wb" data-a="spdel" data-i="${i}">🗑️ Hapus Spare</button>`;
+  } else if (type === 'shadd') {
+    const opts = kind === 'ex'
+      ? S.l.map(l => ({ u: l.u, op: l.n, sn: l.sn }))
+      : S.l.flatMap(l => l.h.map(h => ({ u: h.u, op: h.n, sn: h.sn })));
+    inner = `<b>Tambah ${kind === 'ex' ? 'Excavator (CE)' : 'Hauler (CO)'} ke W${w + 1}</b>
+      <div class="grp" style="display:grid;gap:5px">
+        ${opts.map((o, k) => `<button class="b bmut opt-row" data-a="shadd_go" data-kind="${kind}" data-w="${w}" data-u="${esc(o.u)}" data-op="${esc(o.op)}">
+          <span><b>${esc(o.u)}</b> · ${esc(o.op)} ${rc(o.op, o.sn)}</span><span>+</span>
+        </button>`).join('') || '<span class="mut">Belum ada unit di tab Fleet.</span>'}
+      </div>`;
+  } else if (type === 'shpick') {
+    const row = S.sh[kind][w][idx];
+    const pool = shadowPool(kind, w);
+    inner = `<b>Pengganti ${esc(row.u)} (${esc(row.op)})</b>
+      <div class="grp" style="display:grid;gap:5px">
+        ${pool.map(p => `<button class="b ${p.tag.startsWith('Ex-') ? 'bam' : 'bgr'} opt-row" data-a="shpick_go" data-kind="${kind}" data-w="${w}" data-idx="${idx}" data-n="${esc(p.n)}">
+          <span>${esc(p.n)} ${rc(p.n, p.sn)}</span><span style="font-size:10px;opacity:.9">${esc(p.tag)}</span>
+        </button>`).join('') || '<span class="mut">Tidak ada opsi pengganti.</span>'}
+      </div>`;
+  } else if (type === 'supadd') {
+    const opts = SUP_SECS.filter(x => !['spare', 'well', 'sia'].includes(x[0])).flatMap(x => SUP.sec[x[0]].filter(r => r.n).map(r => ({ u: r.u, op: r.n, sn: r.sn, k: x[0] })));
+    inner = `<b>Tambah Unit Support ke W${w + 1}</b>
+      <div class="grp" style="display:grid;gap:5px">
+        ${opts.map(o => `<button class="b bmut opt-row" data-a="supadd_go" data-w="${w}" data-u="${esc(o.u)}" data-op="${esc(o.op)}" data-k="${o.k}">
+          <span><b>${esc(o.u)}</b> · ${esc(o.op)} ${supRosterChips(o.op, o.sn)}</span><span>+</span></button>`).join('') || '<span class="mut">Belum ada unit. Upload PDF di menu Unit Support.</span>'}
+      </div>`;
+  } else if (type === 'suppick') {
+    const row = SUP.sw.list[w][idx];
+    const want = { d10: 'D10', d9: 'D9', d8: 'D8', d6: 'D6', wt: 'WT' }[row.k] || '';
+    const pool = SUP.sec.spare.filter(x => x.n).map(x => ({ n: x.n, sn: x.sn, tag: 'Spare · ' + x.u, pri: x.u === want ? 0 : 1 }));
+    for (let p = w - 1; p >= 0; p--) SUP.sw.list[p].forEach(r => { if (r.op) pool.push({ n: r.op, tag: `Ex-W${p + 1} · ${r.u}`, pri: 2 }); });
+    pool.sort((a, b) => a.pri - b.pri);
+    inner = `<b>Pengganti ${esc(row.u)} (${esc(row.op)})</b>
+      <div class="grp" style="display:grid;gap:5px">
+        ${pool.map(p => `<button class="b ${p.tag.startsWith('Ex-') ? 'bam' : 'bgr'} opt-row" data-a="suppick_go" data-w="${w}" data-idx="${idx}" data-n="${esc(p.n)}">
+          <span>${esc(p.n)} ${supRosterChips(p.n, p.sn)}</span><span style="font-size:10px;opacity:.9">${esc(p.tag)}</span></button>`).join('') || '<span class="mut">Tidak ada opsi pengganti. Isi Spare Suppeq dulu.</span>'}
+      </div>`;
+  }
+  return `<div class="sheet" data-a="close"><div>${inner}</div></div>`;
+}
+
+function render() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const body = tab === 'fleet' ? renderFleet()
+    : tab === 'stb' ? renderStb()
+    : tab === 'spare' ? renderSpare()
+    : tab === 'shadow' ? renderShadow()
+    : tab === 'roster' ? renderRoster()
+    : tab === 'support' ? renderSupport()
+    : renderWA();
+
+  document.getElementById('app').innerHTML = `
+    <div class="hd">
+      <div class="row">
+        ${LOGO ? `<img class="logo" src="${LOGO}" alt="Logo">` : ''}
+        <div><h1>SETTING FLEET MP</h1><small>Site DBA · Dept. OPS</small></div>
+        <span class="ok" id="ok">${esc(stat || (GAS ? 'Online' : 'Lokal'))}</span>
+        <button class="icon-btn" data-a="theme">${isDark ? '☀️' : '🌙'}</button>
+      </div>
+      <div class="hd-meta">
+        <span class="pill" data-a="meta">${esc(S.tgl || 'Set Tanggal')} · ${esc(S.shift)} · ${esc(S.jam || '--.--')} ✎</span>
+      </div>
+    </div>
+    ${body}
+    <div class="nav">
+      <button class="${tab === 'fleet' ? 'on' : ''}" data-a="tab" data-t="fleet">Fleet</button>
+      <button class="${tab === 'stb' ? 'on' : ''}" data-a="tab" data-t="stb">STB/WS</button>
+      <button class="${tab === 'spare' ? 'on' : ''}" data-a="tab" data-t="spare">Spare</button>
+      <button class="${tab === 'shadow' ? 'on' : ''}" data-a="tab" data-t="shadow">Shadow</button>
+      <button class="${tab === 'wa' ? 'on' : ''}" data-a="tab" data-t="wa">WA</button>
+      <button class="${tab === 'roster' ? 'on' : ''}" data-a="tab" data-t="roster">Roster</button>
+      <button class="${tab === 'support' ? 'on' : ''}" data-a="tab" data-t="support">Support</button>
+    </div>
+    ${renderModal()}
+  `;
+
+  const qi = document.getElementById('q');
+  if (qi) qi.oninput = e => {
+    q = e.target.value; const p = e.target.selectionStart;
+    render();
+    const n = document.getElementById('q');
+    if (n) { n.focus(); n.setSelectionRange(p, p); }
+  };
+  const rqi = document.getElementById('r_q');
+  if (rqi) rqi.oninput = e => {
+    rQ = e.target.value; const p = e.target.selectionStart;
+    render();
+    const n = document.getElementById('r_q');
+    if (n) { n.focus(); n.setSelectionRange(p, p); }
+  };
+  const rdi = document.getElementById('r_day');
+  if (rdi) rdi.onchange = e => { rDay = Number(e.target.value); render(); };
+  const rd2 = document.getElementById('r_day2');
+  if (rd2) rd2.onchange = e => { rDay2 = Number(e.target.value); render(); };
+  const rs1 = document.getElementById('r_shift1');
+  if (rs1) rs1.onchange = e => { rShift1 = e.target.value; render(); };
+  const rs2 = document.getElementById('r_shift2');
+  if (rs2) rs2.onchange = e => { rShift2 = e.target.value; render(); };
+  const rei = document.getElementById('r_eqp');
+  if (rei) rei.onchange = e => { rEqp = e.target.value; render(); };
+}
+
+document.addEventListener('input', e => {
+  const d = e.target.dataset; if (!d.k) return;
+  const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (d.k === 'supt') { SUP.sw.times[+d.i] = v; const el = document.getElementById('wasw'); if (el) el.textContent = waSupSw(); supSave(); return; }
+  if (d.k === 'supl') { SUP.sw.loc = v; const el = document.getElementById('wasw'); if (el) el.textContent = waSupSw(); supSave(); return; }
+  if (d.k === 'incl' || d.k === 'inclStb') { S[d.k] = v; save(); return; }
+  if (d.k === 'hbd') { S.l[+d.i].h[+d.j].bd = v; render(); save(); return; }
+  if (d.k === 'sht') { S.sh.times[+d.i] = v; const el = document.getElementById('wash'); if (el) el.textContent = waShadow(); save(); return; }
+  if (d.k === 'sh_team') { S.sh.team = v; const el = document.getElementById('wash'); if (el) el.textContent = waShadow(); save(); return; }
+  if (d.k === 'sh_loc') { S.sh.loc = v; const el = document.getElementById('wash'); if (el) el.textContent = waShadow(); save(); return; }
+  if (d.k === 'sh_pos') { S.sh.pos = v; const el = document.getElementById('wash'); if (el) el.textContent = waShadow(); save(); return; }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const d = b.dataset, a = d.a, i = +d.i, j = +d.j;
+  if (a === 'tab') {
+    tab = d.t;
+    if (tab === 'roster' && !roster.loaded && !roster.loading) { fetchRoster(false); return; }
+    render(); return;
+  }
+  if (a === 'r_reload') { fetchRoster(true); return; }
+  if (a === 'supview') { supView = d.v; supEdit = null; render(); return; }
+  if (a === 'supwin') { SUP.sw.win = +d.n; SUP.sw.times = defaultSh(SUP.shift, +d.n).times; supSave(); render(); return; }
+  if (a === 'supadd') { modal = { type: 'supadd', w: +d.w }; render(); return; }
+  if (a === 'supadd_go') { SUP.sw.list[+d.w].push({ u: d.u, op: d.op, rep: '', k: d.k }); modal = null; supSave(); render(); return; }
+  if (a === 'supdel') { SUP.sw.list[+d.w].splice(+d.idx, 1); supSave(); render(); return; }
+  if (a === 'suppick') { modal = { type: 'suppick', w: +d.w, idx: +d.idx }; render(); return; }
+  if (a === 'suppick_go') { SUP.sw.list[+d.w][+d.idx].rep = d.n; modal = null; supSave(); render(); return; }
+  if (a === 'supsw_copy' || a === 'supsw_send') {
+    const txt = waSupSw();
+    if (GAS) google.script.run.logWA(txt);
+    if (a === 'supsw_send') { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); return; }
+    copyTxt(txt).then(ok => { b.textContent = ok ? 'Tersalin ✓' : 'Gagal salin, blok manual'; });
+    return;
+  }
+  if (a === 'sup_edit') { supEdit = { k: d.k, i }; render(); return; }
+  if (a === 'sup_cancel') {
+    if (supEdit) { const r = SUP.sec[supEdit.k][supEdit.i]; if (r && !r.u && !r.n && !r.pos) SUP.sec[supEdit.k].splice(supEdit.i, 1); }
+    supEdit = null; render(); return;
+  }
+  if (a === 'sup_add') { SUP.sec[d.k].push({ u: '', n: '', sn: '', pos: '', ket: '', bd: false }); supEdit = { k: d.k, i: SUP.sec[d.k].length - 1 }; render(); return; }
+  if (a === 'sup_save') { const p = gv('su_p'); SUP.sec[d.k][i] = { u: gv('su_u'), n: gv('su_n'), sn: gv('su_s'), pos: p, ket: gv('su_k'), bd: /\bBD\b/i.test(p) }; supEdit = null; supSave(); render(); return; }
+  if (a === 'sup_del') { SUP.sec[d.k].splice(i, 1); supEdit = null; supSave(); render(); return; }
+  if (a === 'sup_clear') {
+    if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ Ketuk lagi untuk kosongkan'; return; }
+    SUP = supNorm(null); supEdit = null; supMsg = 'Data support dikosongkan.'; supSave(); render(); return;
+  }
+  if (a === 'sup_copy' || a === 'sup_send') {
+    const txt = waSup();
+    if (GAS) google.script.run.logWA(txt);
+    if (a === 'sup_send') { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); return; }
+    copyTxt(txt).then(ok => { b.textContent = ok ? 'Tersalin ✓' : 'Gagal salin, blok manual'; });
+    return;
+  }
+  if (a === 'r_pair') {
+    const [p1, p2] = String(d.p || '').split('→');
+    const same = (rShift1 === (p1 || '') && rShift2 === (p2 || ''));
+    rShift1 = same ? '' : (p1 || '');
+    rShift2 = same ? '' : (p2 || '');
+    render(); return;
+  }
+  if (a === 'r_reset') { rQ = ''; rEqp = ''; rShift1 = ''; rShift2 = ''; render(); return; }
+  if (a === 'theme') {
+    document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    render(); return;
+  }
+  if (a === 'close') { if (e.target !== b) return; modal = null; render(); return; }
+  if (a === 'meta') { modal = { type: 'meta' }; render(); return; }
+  if (a === 'savemeta') { S.tgl = gv('m_tgl'); S.shift = gv('m_shift'); S.jam = gv('m_jam'); modal = null; }
+  else if (a === 'tog') { if (e.target.closest('button')) return; openLoaders.has(i) ? openLoaders.delete(i) : openLoaders.add(i); render(); return; }
+  else if (a === 'addh') { e.stopPropagation(); S.l[i].h.push({ u: 'CO', n: '', sn: '', bd: false }); openLoaders.add(i); }
+  else if (a === 'openaddfleet') { modal = { type: 'addfleet' }; render(); return; }
+  else if (a === 'saveaddfleet') {
+    const u = gv('af_u') || 'CE'; S.l.push({ u, n: gv('af_n'), loc: gv('af_loc'), bd: false, h: [] });
+    openLoaders.add(S.l.length - 1); modal = null;
+  }
+  else if (a === 'lmenu') { e.stopPropagation(); modal = { type: 'lmenu', i }; render(); return; }
+  else if (a === 'ledit') { modal = { type: 'ledit', i }; render(); return; }
+  else if (a === 'saveledit') { S.l[i].u = gv('le_u'); S.l[i].n = gv('le_n'); S.l[i].loc = gv('le_loc'); modal = null; }
+  else if (a === 'lbd') { S.l[i].bd = !S.l[i].bd; modal = null; }
+  else if (a === 'ldel') { S.l.splice(i, 1); modal = null; }
+  else if (a === 'lop') { modal = { type: 'lop', i }; render(); return; }
+  else if (a === 'lop_sp') {
+    const l = S.l[i], s = S.sp[+d.k2], old = l.n;
+    l.n = s.n;
+    if (old) { s.n = old; s.sn = ''; s.role = 'Excavator'; } else S.sp.splice(+d.k2, 1);
+    modal = null;
+  }
+  else if (a === 'lop_ex') {
+    const l = S.l[i], o = S.l[+d.k2], tmp = l.n; l.n = o.n; o.n = tmp; modal = null;
+  }
+  else if (a === 'hmenu') { modal = { type: 'hmenu', i, j }; render(); return; }
+  else if (a === 'hedit') { modal = { type: 'hedit', i, j }; render(); return; }
+  else if (a === 'savehedit') { S.l[i].h[j].u = gv('he_u'); S.l[i].h[j].n = gv('he_n'); S.l[i].h[j].sn = gv('he_sn'); modal = null; }
+  else if (a === 'hdel') { S.l[i].h.splice(j, 1); modal = null; }
+  else if (a === 'hop') { modal = { type: 'hop', i, j }; render(); return; }
+  else if (a === 'hop_sp') {
+    const h = S.l[i].h[j], s = S.sp[+d.k2], me = { n: h.n, sn: h.sn || '' };
+    h.n = s.n; h.sn = s.sn || '';
+    if (me.n) { s.n = me.n; s.sn = me.sn; } else S.sp.splice(+d.k2, 1);
+    modal = null;
+  }
+  else if (a === 'hop_st') {
+    const h = S.l[i].h[j], s = S.stb[+d.k2], me = { n: h.n, sn: h.sn || '' };
+    h.n = s.n; h.sn = s.sn || ''; s.n = me.n; s.sn = me.sn; modal = null;
+  }
+  else if (a === 'hop_h') {
+    const h = S.l[i].h[j], o = S.l[+d.k2].h[+d.k3], me = { n: h.n, sn: h.sn || '' };
+    h.n = o.n; h.sn = o.sn || ''; o.n = me.n; o.sn = me.sn; modal = null;
+  }
+  else if (a === 'hsw') { modal = { type: 'hsw', i, j }; render(); return; }
+  else if (a === 'hmv') { const h = S.l[i].h.splice(j, 1)[0]; S.l[+d.k2].h.push(h); modal = null; }
+  else if (a === 'htosp') { const h = S.l[i].h.splice(j, 1)[0]; if (h.n) S.sp.push({ n: h.n, sn: h.sn || '', role: '777' }); modal = null; }
+  else if (a === 'htows') { const h = S.l[i].h.splice(j, 1)[0]; if (!S.ws.includes(h.u)) S.ws.push(h.u); modal = null; }
+  else if (a === 'htostb') { const h = S.l[i].h.splice(j, 1)[0]; S.stb.push({ u: h.u, n: h.n, sn: h.sn || '', pos: 'FRONT' }); modal = null; }
+  else if (a === 'openaddws') { modal = { type: 'addws' }; render(); return; }
+  else if (a === 'saveaddws') { const u = gv('aw_u'); if (u && !S.ws.includes(u)) S.ws.push(u); modal = null; }
+  else if (a === 'wsmenu') { modal = { type: 'wsmenu', i }; render(); return; }
+  else if (a === 'savews') { const u = gv('ws_u'); if (u) S.ws[i] = u; modal = null; }
+  else if (a === 'wsdel') { S.ws.splice(i, 1); modal = null; }
+  else if (a === 'ws2l') { modal = { type: 'ws2l', i }; render(); return; }
+  else if (a === 'ws2l_go') { const u = S.ws.splice(i, 1)[0]; S.l[+d.k2].h.push({ u, n: '', sn: '', bd: false }); modal = null; }
+  else if (a === 'addstb') { const u = gv('tu'), n = gv('tn'); if (!u && !n) return; S.stb.push({ u, n, sn: gv('ts'), pos: gv('tp') }); }
+  else if (a === 'stbmenu') { modal = { type: 'stbmenu', i }; render(); return; }
+  else if (a === 'savestb') { S.stb[i] = { u: gv('se_u'), n: gv('se_n'), sn: gv('se_s'), pos: gv('se_p') }; modal = null; }
+  else if (a === 'stbdel') { S.stb.splice(i, 1); modal = null; }
+  else if (a === 'stb2ws') { const s = S.stb.splice(i, 1)[0]; if (s.u && !S.ws.includes(s.u)) S.ws.push(s.u); modal = null; }
+  else if (a === 'stb2l') { modal = { type: 'stb2l', i }; render(); return; }
+  else if (a === 'stb2l_go') { const s = S.stb.splice(i, 1)[0]; S.l[+d.k2].h.push({ u: s.u, n: s.n, sn: s.sn || '', bd: false }); modal = null; }
+  else if (a === 'addsp') { const n = gv('sn1'); if (!n) return; S.sp.push({ n, sn: gv('sn2'), role: gv('sn3') || '773/775' }); }
+  else if (a === 'spmenu') { modal = { type: 'spmenu', i }; render(); return; }
+  else if (a === 'savesp') { S.sp[i] = { n: gv('spe_n'), sn: gv('spe_s'), role: gv('spe_r') || '773/775' }; modal = null; }
+  else if (a === 'spdel') { S.sp.splice(i, 1); modal = null; }
+  else if (a === 'shwin') {
+    const nW = +d.n;
+    S.sh.win = nW;
+    S.sh.times = defaultSh(S.shift, nW).times;
+  }
+  else if (a === 'shadd') { modal = { type: 'shadd', kind: d.kind, w: +d.w }; render(); return; }
+  else if (a === 'shadd_go') { S.sh[d.kind][+d.w].push({ u: d.u, op: d.op, rep: '' }); modal = null; }
+  else if (a === 'shdel') { S.sh[d.kind][+d.w].splice(+d.idx, 1); }
+  else if (a === 'shpick') { modal = { type: 'shpick', kind: d.kind, w: +d.w, idx: +d.idx }; render(); return; }
+  else if (a === 'shpick_go') { S.sh[d.kind][+d.w][+d.idx].rep = d.n; modal = null; }
+  else if (a === 'infodel') { S[d.key].splice(+d.i, 1); }
+  else if (a === 'copy' || a === 'copysh') {
+    const txt = a === 'copy' ? wa() : waShadow();
+    if (GAS) google.script.run.logWA(txt);
+    copyTxt(txt).then(ok => { b.textContent = ok ? 'Tersalin ✓' : 'Gagal salin, blok manual'; });
+    return;
+  }
+  else if (a === 'send' || a === 'sendsh') {
+    const txt = a === 'send' ? wa() : waShadow();
+    if (GAS) google.script.run.logWA(txt);
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    return;
+  }
+  else if (a === 'reset') {
+    if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ Ketuk lagi untuk reset'; return; }
+    S = JSON.parse(JSON.stringify(S0)); msg = 'Dikembalikan ke hasil PDF awal shift.';
+  }
+  else if (a === 'clear') {
+    if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ Ketuk lagi untuk kosongkan'; return; }
+    S = norm({ tgl: S.tgl, shift: S.shift, jam: S.jam, l: [], sp: [], ws: [], stb: [], incl: false, inclStb: false, sh: defaultSh(S.shift, 2) });
+    msg = 'Semua data dikosongkan.';
+  }
+  render(); save();
+});
+
+
+const tc = s => s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.])\w/g, c => c.toUpperCase()) : s;
+
+function parseItems(pages, prevTgl) {
+  const L = [], SP = [], WS = [], STB = [], SIA = [], TM = [], WELL = [], warn = [];
+  let hari = '', tgl = '', sh = '', txt = '';
+  const NUM = /^\d{5,8}$/, RX = 623, LX = 575;
+  const joinN = a => tc(a.join(' ').trim());
+  pages.forEach(items => {
+    const T = [];
+    items.forEach(it => {
+      const s = it.str; if (!s.trim()) return;
+      const re = /\S+/g; let m;
+      while (m = re.exec(s)) T.push({ t: m[0].replace(/^C0(\d{3,4})$/, "CO$1"), x: it.x + it.w * m.index / s.length, y: it.y });
+    });
+    txt += T.map(t => t.t).join('').toUpperCase();
+    const lines = [];
+    T.forEach(t => { const ln = lines.find(l => Math.abs(l.y - t.y) < 2.2); ln ? ln.a.push(t) : lines.push({ y: t.y, a: [t] }); });
+    lines.forEach(l => l.a.sort((a, b) => a.x - b.x));
+    lines.sort((a, b) => b.y - a.y);
+    const nx = (A, k) => { for (let i = k + 1; i < A.length; i++) if (A[i].t !== ':') return A[i].t; return ''; };
+    lines.forEach(l => l.a.forEach((t, k) => {
+      if (t.t === 'Hari' && !hari) hari = nx(l.a, k);
+      if (t.t === 'Tanggal' && !tgl) tgl = l.a.slice(k + 1).filter(x => x.t !== ':').map(x => x.t).join(' ');
+      if (t.t === 'Shift' && !sh) sh = nx(l.a, k);
+    }));
+
+    /* ---------- TABEL KIRI: blok loader ---------- */
+    const heads = lines.filter(l => l.a.filter(t => t.t === 'Unit' && t.x < LX).length >= 2);
+    heads.forEach((hd, b) => {
+      const cx = hd.a.filter(t => t.t === 'Unit' && t.x < LX).map(t => t.x);
+      const lo = i => cx[i] - 15, hi = i => i < cx.length - 1 ? cx[i + 1] - 15 : LX;
+      const inC = (t, i) => t.x >= lo(i) && t.x < hi(i);
+      const nextY = heads[b + 1] ? heads[b + 1].y : -1e9;
+      // lokasi (baris tepat di atas header)
+      const above = lines.filter(l => l.y > hd.y && l.y < hd.y + 18);
+      const locL = above.find(l => l.a.some(t => t.t === 'LOCATION'));
+      const disL = above.find(l => l.a.some(t => /DISPOSAL$/.test(t.t)));
+      const locOf = i => {
+        let a = '', d = '';
+        if (locL) { const ts = locL.a.filter(t => inC(t, i)); const k = ts.findIndex(t => t.t === 'LOCATION'); if (k >= 0) a = ts.slice(k + 1).map(t => t.t).join(' '); }
+        if (disL) { const ts = disL.a.filter(t => inC(t, i) && !/^(pd|cw.*|\d+)$/i.test(t.t)); const k = ts.findIndex(t => /DISPOSAL$/.test(t.t)); if (k >= 0) d = ts.slice(k).map(t => t.t.replace(/^.*(DISPOSAL)$/, '$1')).join(' '); }
+        if (d === 'DISPOSAL') d = '';
+        return [a, d.replace(/^DISPOSAL DISPOSAL/, 'DISPOSAL')].filter(Boolean).join(' / ');
+      };
+      const body = lines.filter(l => l.y < hd.y && l.y > nextY);
+      const tot = body.findIndex(l => l.a.some(t => t.t === 'Total' && t.x < LX));
+      const rows = tot >= 0 ? body.slice(0, tot) : body;
+      const totals = tot >= 0 ? cx.map((_, i) => { const a = body[tot].a.filter(t => inC(t, i)); const k = a.findIndex(t => t.t === 'Total'); return k >= 0 && a[k + 1] ? +a[k + 1].t : null; }) : [];
+      const cols = cx.map((_, i) => ({ loader: null, h: [] }));
+      rows.forEach((l, ri) => {
+        cols.forEach((c, i) => {
+          const A = l.a.filter(t => inC(t, i));
+          if (ri === 0) {
+            const k = A.findIndex(t => /^X?CE\d{4}$/.test(t.t));
+            if (k >= 0) {
+              const nm = []; let sn = '', bd = false;
+              for (let z = k + 1; z < A.length; z++) {
+                if (NUM.test(A[z].t)) { if (!sn) sn = A[z].t; continue; }
+                if (A[z].t === 'BD') { bd = true; continue; }
+                if (/^(LV|-|XMV)$/.test(A[z].t)) continue;
+                if (!sn) nm.push(A[z].t);
+              }
+              c.loader = { u: A[k].t, n: nm.length ? tc(nm.join(' ')) : '', sn, bd, loc: locOf(i) };
+            }
+            return;
+          }
+          A.forEach((t, k) => {
+            if (!/^CO\d{3,4}$/.test(t.t)) return;
+            const nm = []; let z = k + 1;
+            while (z < A.length && !NUM.test(A[z].t) && !/^(XMV|LV|WS|BD|MASJID|CO\d+)$/.test(A[z].t)) nm.push(A[z++].t);
+            const sn = A[z] && NUM.test(A[z].t) ? A[z].t : '';
+            const rest = A.slice(z + (sn ? 1 : 0)).map(x => x.t);
+            const pi = rest.indexOf('MASJID');
+            const pos = pi >= 0 ? rest.slice(pi).join(' ') : '';
+            c.h.push({ u: t.t, n: nm.length ? tc(nm.join(' ')) : '', sn, bd: false, pos });
+          });
+        });
+      });
+      cols.forEach((c, i) => {
+        if (!c.loader) return;
+        L.push({ ...c.loader, h: c.h });
+        if (totals[i] != null && totals[i] !== c.h.length) warn.push(c.loader.u + ': total PDF ' + totals[i] + ' ≠ terbaca ' + c.h.length);
+      });
+    });
+
+    /* ---------- tabel kecil BD/WS (x 575-623) ---------- */
+    lines.forEach(l => l.a.forEach((t, k) => { if (t.x >= LX && t.x < RX && /^CO\d{3,4}$/.test(t.t)) WS.push(t.t); }));
+
+    /* ---------- panel kanan ---------- */
+    let sec = '', prev = '773/775';
+    lines.forEach(l => {
+      const R = l.a.filter(t => t.x >= RX);
+      if (!R.length) return;
+      const w = R.map(t => t.t);
+      if (w.includes('RFU')) { sec = 'stb'; return; }
+      if (w[0] === 'SPARE' && w[1] === 'DIGGER') { sec = 'spx'; return; }
+      if (w[0] === 'SPARE') { sec = 'spare'; return; }
+      if (w[0] === 'WELLNESS') { sec = 'well'; return; }
+      if (w[0] === 'SIA') { sec = 'sia'; return; }
+      if (w[0] === 'TOTAL') { sec = ''; return; }
+      if (!sec) return;
+      let i = 0, kind = '', role = prev, size = '', u = '';
+      if (/^CO\d{3,4}$/.test(w[0])) { kind = 'co'; u = w[0]; i = 1; }
+      else if (w[0] === 'OHT') { kind = 'oht'; i = 1; if (/^(77\d|773\/775)$/.test(w[1])) { role = w[1] === '777' ? '777' : '773/775'; prev = role; i = 2; } }
+      else if (w[0] === 'EXCA') { kind = 'ex'; size = w[1] || ''; i = 2; }
+      else if (w.some(x => NUM.test(x)) && w[0] !== 'UNIT') { kind = 'oht'; }
+      else return;
+      const nm = []; while (i < w.length && !NUM.test(w[i])) nm.push(w[i++]);
+      const sn = w[i] && NUM.test(w[i]) ? w[i] : '';
+      const pos = w.slice(i + (sn ? 1 : 0)).join(' ');
+      if (!nm.length) return;
+      const n = tc(nm.join(' '));
+      if (sec === 'stb') {
+        if (kind === 'co') { STB.push({ u, n, sn, pos }); if (/BD/.test(pos)) WS.push(u); }
+        else if (/TRAFFIC/i.test(pos)) TM.push({ n, sn, role });
+        else SP.push({ n, sn, role });
+      }
+      else if (sec === 'spare') SP.push({ n, sn, role });
+      else if (sec === 'spx') SP.push({ n, sn, role: 'Excavator', note: [size, pos].filter(Boolean).join(' · ') });
+      else if (sec === 'well') WELL.push({ n, sn, role, pos });
+      else if (sec === 'sia') SIA.push({ n, sn, role, pos });
+    });
+  });
+  return { hari, tgl, sh, txt, L, SP, WS: [...new Set(WS)], STB, SIA, TM, WELL, warn };
+}
+
+
+async function parsePDF(buf) {
+  if (typeof pdfjsLib === 'undefined') throw new Error('Pembaca PDF gagal dimuat. Cek koneksi internet lalu muat ulang.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tcn = await (await pdf.getPage(p)).getTextContent();
+    pages.push(tcn.items.map(it => ({ str: it.str, x: it.transform[4], y: it.transform[5], w: it.width })));
+  }
+  const R = parseItems(pages);
+  if (!R.L.length) throw new Error('Format PDF tidak dikenali: loader (CE) tidak ditemukan.');
+  const shift = /^(NS|DS)$/i.test(R.sh) ? R.sh.toUpperCase() : 'DS';
+  const r = norm({
+    tgl: (R.hari && R.tgl ? R.hari + ', ' + R.tgl : R.tgl || S.tgl),
+    shift, jam: shift === 'NS' ? '18.00' : '06.00',
+    l: R.L, sp: R.SP, ws: R.WS, stb: R.STB, sia: R.SIA, tm: R.TM, well: R.WELL,
+    incl: false, inclStb: false, sh: defaultSh(shift, 2)
+  });
+  r.warn = R.warn;
+  return r;
+}
+
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'pdf' || !e.target.files[0]) return;
+  const f = e.target.files[0];
+  msg = 'Membaca ' + f.name + ' ...';
+  const me = document.getElementById('msg'); if (me) me.textContent = msg;
+  try {
+    const r = await parsePDF(await f.arrayBuffer());
+    S = r; S0 = JSON.parse(JSON.stringify(r));
+    openLoaders.clear();
+    msg = '✓ Terbaca: ' + r.l.length + ' Exca, ' + r.l.reduce((a, l) => a + l.h.length, 0) + ' OHT, ' + r.sp.length + ' spare, ' + r.stb.length + ' STB, ' + r.ws.length + ' WS, ' + r.tm.length + ' Traffic Man, ' + r.well.length + ' Wellness, ' + r.sia.length + ' SIA.' + ((r.warn && r.warn.length) ? ' ⚠️ ' + r.warn.join('; ') : '');
+  } catch (err) {
+    msg = '⚠️ ' + (err.message || 'Gagal membaca PDF');
+  }
+  tab = 'fleet'; render(); save();
+});
+
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'pdfsup' || !e.target.files[0]) return;
+  const f = e.target.files[0];
+  supMsg = 'Membaca ' + f.name + ' ...'; render();
+  try {
+    const r = await parseSupPDF(await f.arrayBuffer());
+    SUP = supNorm({ hari: r.hari, tgl: r.tgl, shift: /^(DS|NS)$/i.test(r.shift) ? r.shift.toUpperCase() : 'DS', sec: r.sec, sw: { win: SUP.sw.win, loc: SUP.sw.loc, times: SUP.sw.times, list: [[], []] } });
+    supEdit = null;
+    const n = SUP_SECS.reduce((a, x) => a + SUP.sec[x[0]].length, 0);
+    supMsg = '✓ Terbaca: ' + n + ' baris (' + SUP_SECS.filter(x => SUP.sec[x[0]].length).map(x => x[1].replace('EXCAVATOR ', 'EXC ') + ' ' + SUP.sec[x[0]].length).join(', ') + ')';
+    supSave();
+  } catch (err) { supMsg = '⚠️ ' + (err.message || 'Gagal membaca PDF'); }
+  tab = 'support'; render();
+});
+
+render();
+if (GAS) fetchRoster(false);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
