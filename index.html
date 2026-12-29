@@ -425,8 +425,38 @@ const save = () => {
   } catch (e) {}
 };
 
+/* Otomatis: DS 06:00-18:00, NS 18:00-06:00. Tanggal NS = tanggal shift dimulai. */
+const BLN = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
+const HARI = 'Minggu Senin Selasa Rabu Kamis Jumat Sabtu'.split(' ');
+function shiftNow(now = new Date()) {
+  const d = new Date(now.getTime() - 6 * 36e5);
+  return { tgl: `${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`, shift: d.getHours() < 12 ? 'DS' : 'NS' };
+}
+// Data untuk shift berikutnya (mis. PDF NS diupload sore hari) jangan ditimpa sebelum shiftnya mulai
+function belumMulai(now = new Date()) {
+  const m = String(S.tgl || '').match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/); if (!m) return false;
+  const bln = BLN.findIndex(b => b.toLowerCase() === m[2].toLowerCase()); if (bln < 0) return false;
+  const beda = new Date(+m[3], bln, +m[1], S.shift === 'NS' ? 18 : 6) - now;
+  return beda > 0 && beda <= 12 * 36e5;
+}
+function syncClock(now = new Date()) {
+  if (S.jamAuto === false || belumMulai(now)) return false;
+  const x = shiftNow(now), gantiShift = x.shift !== S.shift, ganti = gantiShift || x.tgl !== S.tgl;
+  S.tgl = x.tgl; S.shift = x.shift;
+  if (gantiShift && S.sh) S.sh.times = defaultSh(x.shift, S.sh.win || 2).times;
+  return ganti;
+}
+const jamNow = () => S.jamAuto === false ? S.jam : new Date().toTimeString().slice(0, 5);
+const jamPill = () => `${S.tgl || 'Set Tanggal'} · ${S.shift} · ${jamNow() || '--:--'} ✎`;
+setInterval(() => {
+  const ae = document.activeElement;
+  if (syncClock() && !modal && !(ae && /INPUT|SELECT/.test(ae.tagName))) { render(); return; }
+  const p = document.querySelector('[data-a="meta"]'); if (p) p.textContent = jamPill();
+  const w = document.getElementById('wa'); if (w) w.textContent = wa();
+}, 5000);
 function wa() {
-  let t = `*Settingan Fleet CK - DBA*\n*${S.tgl} Shift ${S.shift}*\n*Update Per Jam ${S.jam}*\n`;
+  syncClock();
+  let t = `*Settingan Fleet CK - DBA*\n*${S.tgl} Shift ${S.shift}*\n*Update Per Jam ${jamNow()}*\n`;
   S.l.forEach(l => {
     t += `\n> ${l.u} ${l.n}${l.bd ? ' (BD)' : ''}\n`;
     l.h.forEach(h => t += `${h.u} ${h.n}${h.bd ? ' (BD)' : ''}\n`);
@@ -1105,11 +1135,12 @@ function renderModal() {
     inner = mfForm();
   } else if (type === 'meta') {
     inner = `<b>Edit Header Shift</b>
-      <label class="lbl">Tanggal</label><input id="m_tgl" value="${esc(S.tgl)}">
+      <label class="lbl">Tanggal</label><input id="m_tgl" value="${esc(S.tgl)}" ${S.jamAuto === false ? '' : 'disabled'}>
       <div class="row">
-        <div style="flex:1"><label class="lbl">Shift</label><select id="m_shift"><option ${S.shift === 'DS' ? 'selected' : ''}>DS</option><option ${S.shift === 'NS' ? 'selected' : ''}>NS</option></select></div>
-        <div style="flex:1"><label class="lbl">Jam Update</label><input id="m_jam" value="${esc(S.jam)}"></div>
+        <div style="flex:1"><label class="lbl">Shift</label><select id="m_shift" ${S.jamAuto === false ? '' : 'disabled'}><option ${S.shift === 'DS' ? 'selected' : ''}>DS</option><option ${S.shift === 'NS' ? 'selected' : ''}>NS</option></select></div>
+        <div style="flex:1"><label class="lbl">Jam Update</label><input id="m_jam" value="${esc(jamNow())}" ${S.jamAuto === false ? '' : 'disabled'}></div>
       </div>
+      <label class="chk"><input type="checkbox" id="m_auto" ${S.jamAuto === false ? '' : 'checked'} onchange="['m_tgl','m_shift','m_jam'].forEach(x => document.getElementById(x).disabled = this.checked)">Tanggal, shift &amp; jam otomatis</label>
       <button class="b bgr wb" data-a="savemeta">Simpan</button>`;
   } else if (type === 'addfleet') {
     inner = `<b>Tambah Fleet (Exca Baru)</b>
@@ -1260,6 +1291,7 @@ function renderModal() {
 }
 
 function render() {
+  syncClock();
   const isDark = document.documentElement.classList.contains('dark');
   const body = tab === 'fleet' ? renderFleet()
     : tab === 'stb' ? renderStb()
@@ -1278,7 +1310,7 @@ function render() {
         <button class="icon-btn" data-a="theme">${isDark ? '☀️' : '🌙'}</button>
       </div>
       <div class="hd-meta">
-        <span class="pill" data-a="meta">${esc(S.tgl || 'Set Tanggal')} · ${esc(S.shift)} · ${esc(S.jam || '--.--')} ✎</span>
+        <span class="pill" data-a="meta">${esc(jamPill())}</span>
       </div>
     </div>
     ${body}
@@ -1407,7 +1439,7 @@ document.addEventListener('click', e => {
   }
   if (a === 'mfsave') { mfSave(); modal = null; render(); save(); return; }
   if (a === 'meta') { modal = { type: 'meta' }; render(); return; }
-  if (a === 'savemeta') { S.tgl = gv('m_tgl'); S.shift = gv('m_shift'); S.jam = gv('m_jam'); modal = null; }
+  if (a === 'savemeta') { S.tgl = gv('m_tgl'); S.shift = gv('m_shift'); S.jamAuto = document.getElementById('m_auto').checked; if (!S.jamAuto) S.jam = gv('m_jam'); modal = null; }
   else if (a === 'tog') { if (e.target.closest('button')) return; openLoaders.has(i) ? openLoaders.delete(i) : openLoaders.add(i); render(); return; }
   else if (a === 'addh') { e.stopPropagation(); S.l[i].h.push({ u: 'CO', n: '', sn: '', bd: false }); openLoaders.add(i); }
   else if (a === 'openaddfleet') { modal = { type: 'addfleet' }; render(); return; }
