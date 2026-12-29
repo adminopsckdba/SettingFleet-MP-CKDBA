@@ -179,6 +179,7 @@ if (typeof google === 'undefined' || !google.script || !google.script.run) {
       loadState:   ()     => callGet('loadState'),
       loadSupport: ()     => callGet('loadSupport'),
       loadRoster:  ()     => callGet('loadRoster'),
+      loadMfParam: ()     => callGet('loadMfParam'),
       saveState:   json   => callPost('saveState', json),
       saveSupport: json   => callPost('saveSupport', json),
       logWA:       text   => callPost('logWA', text)
@@ -264,7 +265,88 @@ let dirty = false, tmr = null, stat = '', lastRaw = '';
 
 if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
 
+/* ===== Matching Factor (rumus sheet SETING FLEET) ===== */
+let MF_STD = null; // nilai standar dari tab "Parameter MF"
+const mfBase = () => ({ vm: 15, vk: 27, load: 4, dump: 0.5, delay: 0.5, p773: 24, p775: 26, p777: 43, lo: 0.95, hi: 1.05,
+  prod: { CE5241: 634, CE5249: 634, CE5207: 558, CE4274: 484, XCE3256: 256 },
+  dist: { CE4274: 3500, CE5207: 3600, CE5241: 3500, CE5249: 3518 } });
+const mfDef = () => {
+  const d = mfBase();
+  return MF_STD ? { ...d, ...MF_STD, prod: { ...MF_STD.prod }, dist: { ...MF_STD.dist } } : d;
+};
+function mfLoadStd(done, fail) {
+  google.script.run
+    .withSuccessHandler(r => { if (!r || !r.prod) { fail && fail(); return; } MF_STD = r; done && done(); })
+    .withFailureHandler(() => { fail && fail(); })
+    .loadMfParam();
+}
+const mfFix = c => { const d = mfDef(); c = c || {}; return { ...d, ...c, prod: { ...d.prod, ...c.prod }, dist: { ...d.dist, ...c.dist } }; };
+const mfKey = u => String(u || '').toUpperCase().replace(/\s+/g, '');
+// Tipe OHT dari nomor unit: CO2xxx = 773, CO3xxx = 775, CO4xxx = 777
+const mfType = u => ({ 2: '773', 3: '775', 4: '777' })[(mfKey(u).match(/^CO([234])\d{3}$/) || [])[1]];
+function mfCalc(l) {
+  const c = S.mf, k = mfKey(l.u), prod = +c.prod[k] || 0, dist = +c.dist[k] || 0;
+  if (l.bd) return { err: 'Loader BD' };
+  if (!prod) return { err: 'Isi produktivitas' };
+  if (!dist) return { err: 'Isi jarak' };
+  if (!(c.vm > 0 && c.vk > 0)) return { err: 'Cek kecepatan di Parameter MF' };
+  const cycle = dist / 1000 / c.vm * 60 + dist / 1000 / c.vk * 60 + +c.load + +c.dump + +c.delay;
+  let bcm = 0; const n = {}, unk = [];
+  l.h.filter(h => !h.bd).forEach(h => {
+    const t = mfType(h.u); if (!t) { unk.push(h.u); return; }
+    n[t] = (n[t] || 0) + 1; bcm += +c['p' + t];
+  });
+  const cap = bcm * 60 / cycle;
+  return { cycle, cap, prod, mf: cap / prod, n, unk };
+}
+const mfCls = v => v < S.mf.lo ? 'c5' : v > S.mf.hi ? 'c3' : 'c2';
+const mfTxt = v => v < S.mf.lo ? 'Kurang hauler, loader menunggu' : v > S.mf.hi ? 'Kelebihan hauler, antri di loader' : 'Seimbang';
+const mfChip = l => { const r = mfCalc(l); return r.err ? '<span class="chip">MF –</span>' : `<span class="chip ${mfCls(r.mf)}">MF ${r.mf.toFixed(2)}</span>`; };
+function mfPanel(l) {
+  const r = mfCalc(l), k = mfKey(l.u);
+  const inp = `<label class="chk">Jarak (m) <input type="number" min="0" inputmode="numeric" data-mf="dist" data-u="${esc(k)}" value="${esc(S.mf.dist[k] ?? '')}" style="width:90px;height:auto"></label>`;
+  const pr = `<label class="chk">Produktivitas (Bcm/jam) <input type="number" min="0" inputmode="numeric" data-mf="prod" data-u="${esc(k)}" value="${esc(S.mf.prod[k] || '')}" style="width:80px;height:auto"></label>`;
+  const rs = `<button class="b bmut" data-a="mfreset1" data-u="${esc(k)}" style="padding:4px 8px;font-size:11px">↺ Reset</button>`;
+  if (r.err) return `<div class="hl-row" style="flex-wrap:wrap">${pr}${inp}${rs}<span class="mut">${r.err}</span></div>`;
+  // jumlah OHT terdekat ke MF 1.00, per tipe
+  const need = ['777', '773'].map(t => `± ${Math.round(r.prod * r.cycle / 60 / S.mf['p' + t])} OHT ${t}`).join(' atau ');
+  return `<div class="hl-row" style="flex-wrap:wrap">${pr}${inp}${rs}<span class="chip ${mfCls(r.mf)}">${mfTxt(r.mf)}</span>
+    <div class="mut" style="width:100%">CT ${r.cycle.toFixed(1)} mnt · Hauler ${r.cap.toFixed(0)} / Loader ${r.prod} Bcm/jam · ${Object.entries(r.n).map(([t, v]) => v + '×' + t).join(', ') || 'tanpa hauler'}<br>Ideal jika satu tipe: ${need}
+    ${r.unk.length ? `<br>⚠️ Tidak dihitung (tipe tidak dikenal): ${esc(r.unk.join(', '))}` : ''}</div></div>`;
+}
+function mfSummary() {
+  const a = S.l.map(mfCalc).filter(r => !r.err), prod = a.reduce((x, r) => x + r.prod, 0), v = prod ? a.reduce((x, r) => x + r.cap, 0) / prod : 0;
+  return `<div class="row" style="justify-content:space-between;margin-top:6px">${prod ? `<span class="chip ${mfCls(v)}">MF total ${v.toFixed(2)} (${a.length}/${S.l.length} fleet)</span>` : '<span class="mut">MF belum bisa dihitung</span>'}<button class="b bmut" data-a="mfset">⚙️ Parameter MF</button></div>`;
+}
+const MF_FIELDS = [['vm', 'Speed muatan (km/j)'], ['vk', 'Speed kosongan (km/j)'], ['load', 'Loading time (mnt)'], ['dump', 'Dump time (mnt)'], ['delay', 'Delay (mnt)'], ['p773', 'Payload 773 (Bcm)'], ['p775', 'Payload 775 (Bcm)'], ['p777', 'Payload 777 (Bcm)'], ['lo', 'Batas bawah seimbang'], ['hi', 'Batas atas seimbang']];
+// Unit tambahan tidak punya nilai standar: reset semua mempertahankannya, reset per kartu mengosongkannya
+function mfResetAll() {
+  const d = mfDef();
+  S.mf = { ...d, prod: { ...S.mf.prod, ...d.prod }, dist: { ...S.mf.dist, ...d.dist } };
+}
+function mfResetUnit(u) {
+  const d = mfDef();
+  ['prod', 'dist'].forEach(f => { if (u in d[f]) S.mf[f][u] = d[f][u]; else delete S.mf[f][u]; });
+}
+function mfForm() {
+  const inp = (label, id, v) => `<label class="lbl">${esc(label)}</label><input type="number" step="any" min="0" id="${esc(id)}" value="${esc(v ?? '')}">`;
+  const codes = [...new Set([...Object.keys(S.mf.prod), ...S.l.map(l => mfKey(l.u))])];
+  return `<b>Parameter Matching Factor</b>${MF_FIELDS.map(([k, t]) => inp(t, 'mf_' + k, S.mf[k])).join('')}
+    ${codes.map(u => inp('Produktivitas ' + u + ' (Bcm/jam)', 'mfp_' + u, S.mf.prod[u])).join('')}
+    <button class="b bgr wb" data-a="mfsave">Simpan</button>
+    <button class="b bred wb" data-a="mfreset">↺ Reset ke Standar</button>`;
+}
+function mfSave() {
+  MF_FIELDS.forEach(([k]) => { const v = gv('mf_' + k); if (v !== '') S.mf[k] = +v; });
+  document.querySelectorAll('[id^="mfp_"]').forEach(e => { S.mf.prod[e.id.slice(4)] = +e.value || 0; });
+}
+document.addEventListener('change', e => {
+  const { mf, u } = e.target.dataset; if (!mf) return;
+  S.mf[mf][u] = +e.target.value || 0; render(); save();
+});
+
 const norm = s => {
+  s.mf = mfFix(s.mf);
   s.stb = s.stb || [];
   s.sp = (s.sp || []).map(x => ({ n: x.n || '', sn: x.sn || '', role: x.role || '773/775', note: x.note || '' }));
   ['sia', 'tm', 'well'].forEach(k => { s[k] = (s[k] || []).map(x => ({ n: x.n || '', sn: x.sn || '', role: x.role || '', pos: x.pos || '' })); });
@@ -294,7 +376,7 @@ const copyTxt = async t => {
 const applyRaw = r => {
   lastRaw = r;
   if (!r) {
-    S = norm({ tgl: '', shift: 'DS', jam: '', l: [], sp: [], ws: [], stb: [], incl: false, inclStb: false, sh: defaultSh('DS', 2) });
+    S = norm({ mf: S.mf, tgl: '', shift: 'DS', jam: '', l: [], sp: [], ws: [], stb: [], incl: false, inclStb: false, sh: defaultSh('DS', 2) });
     S0 = JSON.parse(JSON.stringify(S));
     msg = 'Belum ada data. Upload PDF awal shift.';
     return;
@@ -425,7 +507,7 @@ function renderFleet() {
           <div class="ld-top">
             <span class="ld-code ${l.bd ? 'bd' : ''}">${esc(l.u)}</span>
             <span class="co-badge ${hasBD ? 'warn' : ''}">${hasBD ? `${aktifCO}/${totalCO}` : totalCO} CO</span>
-            <span class="ld-op">· ${esc(l.n || '-')}</span>${rc(l.n, l.sn)}
+            <span class="ld-op">· ${esc(l.n || '-')}</span>${rc(l.n, l.sn)} ${mfChip(l)}
           </div>
           ${l.loc ? `<div class="ld-loc">${esc(l.loc)}</div>` : ''}
         </div>
@@ -436,6 +518,7 @@ function renderFleet() {
         </div>
       </div>
       <div class="ld-body">
+        ${mfPanel(l)}
         ${hs.map(({ h, j }) => `<div class="hl-row ${h.bd ? 'bd' : ''}">
           <span class="co-code">${esc(h.u)}</span>
           <span class="co-name">${esc(h.n || '-')}${h.pos ? ` <small class="mut">· ${esc(h.pos)}</small>` : ''}</span>${rc(h.n, h.sn)}
@@ -453,6 +536,7 @@ function renderFleet() {
     </div>
     <p class="mut" id="msg" style="margin:5px 0 0">${esc(msg)}</p>
     <div class="chips" id="chips">${stats()}</div>
+    ${mfSummary()}
   </div>
   <button class="b bbl wb" style="margin:0 0 8px" data-a="openaddfleet">+ Tambah Fleet (Exca Baru)</button>
   ${cards}`;
@@ -1017,7 +1101,9 @@ function renderModal() {
   const { type, i, j, kind, w, idx } = modal;
   let inner = '';
 
-  if (type === 'meta') {
+  if (type === 'mfset') {
+    inner = mfForm();
+  } else if (type === 'meta') {
     inner = `<b>Edit Header Shift</b>
       <label class="lbl">Tanggal</label><input id="m_tgl" value="${esc(S.tgl)}">
       <div class="row">
@@ -1030,6 +1116,8 @@ function renderModal() {
       <label class="lbl">Kode Exca / Loader</label><input id="af_u" placeholder="CE5250">
       <label class="lbl">Nama Operator</label><input id="af_n" placeholder="Nama Operator">
       <label class="lbl">Lokasi / Disposal</label><input id="af_loc" placeholder="PIT MERANTI / DISPOSAL ULIN">
+      <label class="lbl">Produktivitas (Bcm/jam)</label><input id="af_prod" type="number" min="0" placeholder="Kosongkan jika unit sudah terdaftar">
+      <label class="lbl">Jarak (m)</label><input id="af_dist" type="number" min="0" placeholder="3500">
       <button class="b bgr wb" data-a="saveaddfleet">Simpan Fleet</button>`;
   } else if (type === 'lmenu') {
     const l = S.l[i];
@@ -1301,6 +1389,23 @@ document.addEventListener('click', e => {
     render(); return;
   }
   if (a === 'close') { if (e.target !== b) return; modal = null; render(); return; }
+  if (a === 'mfset') { modal = { type: 'mfset' }; render(); return; }
+  if (a === 'mfreset') {
+    if (!confirm('Reset semua parameter MF ke standar?')) return;
+    mfLoadStd(() => { mfResetAll(); modal = null; render(); save(); },
+      () => alert('Gagal membaca tab Parameter MF. Reset dibatalkan.'));
+    return;
+  }
+  if (a === 'mfreset1') {
+    const u = d.u;
+    mfLoadStd(() => {
+    const std = u in mfDef().prod || u in mfDef().dist;
+    if (!confirm(std ? `Reset produktivitas & jarak ${u} ke standar?` : `${u} tidak punya nilai standar. Kosongkan produktivitas & jarak?`)) return;
+    mfResetUnit(u); render(); save();
+    }, () => alert('Gagal membaca tab Parameter MF. Reset dibatalkan.'));
+    return;
+  }
+  if (a === 'mfsave') { mfSave(); modal = null; render(); save(); return; }
   if (a === 'meta') { modal = { type: 'meta' }; render(); return; }
   if (a === 'savemeta') { S.tgl = gv('m_tgl'); S.shift = gv('m_shift'); S.jam = gv('m_jam'); modal = null; }
   else if (a === 'tog') { if (e.target.closest('button')) return; openLoaders.has(i) ? openLoaders.delete(i) : openLoaders.add(i); render(); return; }
@@ -1308,6 +1413,8 @@ document.addEventListener('click', e => {
   else if (a === 'openaddfleet') { modal = { type: 'addfleet' }; render(); return; }
   else if (a === 'saveaddfleet') {
     const u = gv('af_u') || 'CE'; S.l.push({ u, n: gv('af_n'), loc: gv('af_loc'), bd: false, h: [] });
+    if (gv('af_prod')) S.mf.prod[mfKey(u)] = +gv('af_prod');
+    if (gv('af_dist')) S.mf.dist[mfKey(u)] = +gv('af_dist');
     openLoaders.add(S.l.length - 1); modal = null;
   }
   else if (a === 'lmenu') { e.stopPropagation(); modal = { type: 'lmenu', i }; render(); return; }
@@ -1392,11 +1499,11 @@ document.addEventListener('click', e => {
   }
   else if (a === 'reset') {
     if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ Ketuk lagi untuk reset'; return; }
-    S = JSON.parse(JSON.stringify(S0)); msg = 'Dikembalikan ke hasil PDF awal shift.';
+    S = { ...JSON.parse(JSON.stringify(S0)), mf: S.mf }; msg = 'Dikembalikan ke hasil PDF awal shift.';
   }
   else if (a === 'clear') {
     if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ Ketuk lagi untuk kosongkan'; return; }
-    S = norm({ tgl: S.tgl, shift: S.shift, jam: S.jam, l: [], sp: [], ws: [], stb: [], incl: false, inclStb: false, sh: defaultSh(S.shift, 2) });
+    S = norm({ mf: S.mf, tgl: S.tgl, shift: S.shift, jam: S.jam, l: [], sp: [], ws: [], stb: [], incl: false, inclStb: false, sh: defaultSh(S.shift, 2) });
     msg = 'Semua data dikosongkan.';
   }
   render(); save();
@@ -1560,7 +1667,7 @@ document.addEventListener('change', async e => {
   const me = document.getElementById('msg'); if (me) me.textContent = msg;
   try {
     const r = await parsePDF(await f.arrayBuffer());
-    S = r; S0 = JSON.parse(JSON.stringify(r));
+    r.mf = S.mf; S = r; S0 = JSON.parse(JSON.stringify(r));
     openLoaders.clear();
     msg = '✓ Terbaca: ' + r.l.length + ' Exca, ' + r.l.reduce((a, l) => a + l.h.length, 0) + ' OHT, ' + r.sp.length + ' spare, ' + r.stb.length + ' STB, ' + r.ws.length + ' WS, ' + r.tm.length + ' Traffic Man, ' + r.well.length + ' Wellness, ' + r.sia.length + ' SIA.' + ((r.warn && r.warn.length) ? ' ⚠️ ' + r.warn.join('; ') : '');
   } catch (err) {
@@ -1585,7 +1692,7 @@ document.addEventListener('change', async e => {
 });
 
 render();
-if (GAS) fetchRoster(false);
+if (GAS) { fetchRoster(false); mfLoadStd(() => { S.mf = mfFix(S.mf); if (!modal && !/INPUT|SELECT/.test(document.activeElement?.tagName)) render(); }); }
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
