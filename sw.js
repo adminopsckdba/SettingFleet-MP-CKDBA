@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fleet-mp-v2';
+const CACHE_NAME = 'fleet-mp-v3';
 const ASSETS = [
   './',
   './index.html',
