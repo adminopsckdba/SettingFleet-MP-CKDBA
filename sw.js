@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fleet-mp-v6';
+const CACHE_NAME = 'fleet-mp-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(ASSETS)
+        .then(() => cache.addAll(['./icon-192.png', './icon-512.png']).catch(() => {})))
       .then(() => self.skipWaiting())
   );
 });
@@ -29,15 +30,17 @@ self.addEventListener('fetch', (e) => {
   if (url.includes('script.google.com') || e.request.method !== 'GET') {
     return;
   }
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request).then((cached) => cached || caches.match('./index.html')))
-  );
+  // Jaringan dulu; kalau lambat (>4 detik) atau putus, pakai salinan di perangkat
+  const net = fetch(e.request).then((res) => {
+    if (res && res.status === 200) {
+      const clone = res.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+    }
+    return res;
+  });
+  const simpanan = () => caches.match(e.request, { ignoreSearch: true })
+    .then((c) => c || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined));
+  const lambat = new Promise((ok) => setTimeout(ok, 4000)).then(simpanan).then((c) => c || net);
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(Promise.race([net, lambat]).catch(() => simpanan().then((c) => c || Response.error())));
 });

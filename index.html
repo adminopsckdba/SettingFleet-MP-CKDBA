@@ -5,6 +5,7 @@
 <title>SETTING FLEET MP</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#111f35">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -168,22 +169,71 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbw25vINZyqkkL2PS2hXIWjQ
 
 // Bridge agar kode google.script.run tetap jalan di GitHub Pages
 if (typeof google === 'undefined' || !google.script || !google.script.run) {
-  const makeRunner = (onOk, onErr) => {
-    const callGet = action =>
-      fetch(`${API_URL}?action=${action}`)
-        .then(r => r.json())
-        .then(res => { if (!res.ok) throw new Error(res.error || 'Error API'); onOk && onOk(res.data); })
-        .catch(err => onErr && onErr(err));
+  /* ===== Offline: salinan data di perangkat + antrean kirim ===== */
+  const PAIR = { saveState: 'loadState', saveSupport: 'loadSupport' };
+  const baca = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const tulis = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const antre = act => baca('off_q_' + act);
+  const tanda = () => {
+    let el = document.getElementById('offbar');
+    if (!el) { el = document.createElement('div'); el.id = 'offbar'; el.style.cssText = 'position:fixed;left:8px;bottom:64px;z-index:99;background:#b45309;color:#fff;font:700 12px sans-serif;padding:6px 10px;border-radius:99px'; document.body.appendChild(el); }
+    const q = Object.keys(PAIR).some(antre);
+    el.textContent = !navigator.onLine ? '📴 Offline' + (q ? ' · ada perubahan belum terkirim' : '') : q ? '⏳ Menunggu kirim ke server' : '';
+    el.style.display = el.textContent ? 'block' : 'none';
+  };
+  const api = async (url, opt) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    try { return await (await fetch(url, { ...opt, signal: c.signal })).json(); } finally { clearTimeout(t); }
+  };
+  const kirim = (action, payload) => api(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
+    .then(res => { if (!res.ok) throw Object.assign(new Error(res.error || 'Error API'), { server: true }); return res.data; });
+  let jalan = Promise.resolve();
+  const flush = () => (jalan = jalan.then(kirimAntrean).catch(() => {}));
+  async function kirimAntrean() {
+    if (!navigator.onLine) return tanda();
+    for (const act of Object.keys(PAIR)) {
+      const q = antre(act); if (!q) continue;
+      try {
+        const res = await api(`${API_URL}?action=${PAIR[act]}`);
+        if (!res.ok) continue;
+        if (q.base !== null && res.data !== q.base && res.data !== q.v &&
+            !confirm('Data di server sudah diubah orang lain saat Anda offline.\nOK = timpa dengan data Anda\nBatal = pakai data server (perubahan offline dibuang)')) {
+          tulis('off_q_' + act, null); tulis('off_c_' + PAIR[act], res.data); location.reload(); break;
+        }
+        await kirim(act, q.v);
+        tulis('off_c_' + PAIR[act], q.v);
+        const now = antre(act);
+        tulis('off_q_' + act, now && now.v !== q.v ? { v: now.v, base: q.v } : null);
+      } catch (e) { if (e.server) { tulis('off_q_' + act, null); alert('Gagal kirim: ' + e.message); } }
+    }
+    tanda();
+  }
+  window.addEventListener('online', flush);
+  window.addEventListener('offline', tanda);
+  window.addEventListener('load', flush);
+  setInterval(flush, 20000);
 
-    const callPost = (action, payload) =>
-      fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, payload })
-      })
-        .then(r => r.json())
-        .then(res => { if (!res.ok) throw new Error(res.error || 'Error API'); onOk && onOk(res.data); })
+  const makeRunner = (onOk, onErr) => {
+    const callGet = action => {
+      const act = Object.keys(PAIR).find(k => PAIR[k] === action);
+      const q = act && antre(act);
+      if (q) return Promise.resolve().then(() => onOk && onOk(q.v));
+      return api(`${API_URL}?action=${action}`)
+        .then(res => { if (!res.ok) throw new Error(res.error || 'Error API'); tulis('off_c_' + action, res.data); return res.data; })
+        .catch(err => { const c = baca('off_c_' + action); tanda(); if (c === null) throw err; return c; })
+        .then(data => onOk && onOk(data))
         .catch(err => onErr && onErr(err));
+    };
+
+    const callPost = (action, payload) => {
+      const load = PAIR[action];
+      if (!load) return kirim(action, payload).then(d => onOk && onOk(d)).catch(err => onErr && onErr(err));
+      const lama = antre(action);
+      tulis('off_q_' + action, { v: payload, base: lama ? lama.base : baca('off_c_' + load) });
+      return flush().then(() => new Promise(r => setTimeout(r, 0))).then(() => {
+        onOk && onOk({ at: antre(action) ? '(di perangkat, belum terkirim)' : new Date().toTimeString().slice(0, 8) });
+      });
+    };
 
     return {
       withSuccessHandler: fn => makeRunner(fn, onErr),
