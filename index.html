@@ -995,6 +995,50 @@ function waSup() {
   return t.trim();
 }
 
+// Tombol cepat: unit BD/kosong diisi dari spare, atau spare naik ke unit
+function supBtn(k, i, x) {
+  const st = 'style="padding:4px 8px;font-size:11px;white-space:nowrap"';
+  if (k === 'spare') return x.n ? `<button class="b bgr" data-a="sup_up" data-i="${i}" ${st}>↑ Naik Unit</button>` : '';
+  if (k === 'well' || k === 'sia' || !x.u) return '';
+  return x.bd ? `<button class="b bgr" data-a="sup_ready" data-k="${k}" data-i="${i}" ${st}>✓ Ready</button>`
+    : (x.n ? '' : `<button class="b bam" data-a="sup_ready" data-k="${k}" data-i="${i}" ${st}>+ Isi</button>`)
+      + `<button class="b bred" data-a="sup_bd" data-k="${k}" data-i="${i}" ${st}>BD</button>`;
+}
+function supSetBd(k, i, keSpare) {
+  const x = SUP.sec[k][i];
+  if (keSpare && x.n) {
+    SUP.sec.spare.push({ u: (x.u.match(/^X?([A-Z]+?)\d/) || [])[1] || '', n: x.n, sn: x.sn, pos: x.pos, ket: x.ket, bd: false });
+    x.n = ''; x.sn = '';
+  }
+  x.pos = 'BD WS'; x.bd = true;
+}
+function supPickForm(m) {
+  if (m.type === 'sup_bd') {
+    const x = SUP.sec[m.k][m.i], btn = (v, cls, t) => `<button class="b ${cls} wb" data-a="sup_bd_go" data-k="${m.k}" data-i="${m.i}" data-v="${v}">${t}</button>`;
+    return `<b>${esc(x.u)} menjadi BD</b>${x.n ? `<p class="mut">Operator: ${esc(x.n)}</p>` + btn(1, 'bred', 'BD, operator pindah ke Spare') + btn(0, 'bmut', 'BD, operator tetap di unit') : btn(0, 'bred', 'Ya, jadikan BD')}`;
+  }
+  const row = (attr, label) => `<button class="b bgr opt-row" data-a="sup_assign" ${attr}>${label}</button>`;
+  if (m.type === 'sup_ready') {
+    const x = SUP.sec[m.k][m.i];
+    const list = SUP.sec.spare.map((s, j) => s.n ? row(`data-k="${m.k}" data-i="${m.i}" data-j="${j}"`, `${esc(s.n)} <small>${esc(s.u)}</small>`) : '').join('');
+    return `<b>${esc(x.u)} ${x.bd ? 'Ready' : ''} — pilih operator spare</b>${list || '<p class="mut">Spare kosong.</p>'}
+      ${x.bd ? `<button class="b bmut wb" data-a="sup_assign" data-k="${m.k}" data-i="${m.i}" data-j="-1">Ready saja (${esc(x.n || 'tanpa operator')})</button>` : ''}`;
+  }
+  const units = SUP_SECS.filter(c => !['spare', 'well', 'sia'].includes(c[0]))
+    .flatMap(c => SUP.sec[c[0]].map((x, i) => ({ x, i, k: c[0] })))
+    .filter(o => o.x.u && (o.x.bd || !o.x.n)).sort((a, b) => b.x.bd - a.x.bd);
+  return `<b>${esc(SUP.sec.spare[m.i].n)} naik ke unit</b>${units.map(o => row(`data-k="${o.k}" data-i="${o.i}" data-j="${m.i}"`, `${esc(o.x.u)} <small>${o.x.bd ? 'BD → Ready' : 'Kosong'}</small>`)).join('') || '<p class="mut">Tidak ada unit BD atau kosong.</p>'}`;
+}
+function supAssign(k, i, j) {
+  const x = SUP.sec[k][i], s = SUP.sec.spare[j];
+  if (s) {
+    SUP.sec.spare.splice(j, 1);
+    // operator lama unit (jika ada) turun jadi spare
+    if (x.n) SUP.sec.spare.push({ u: (x.u.match(/^X?([A-Z]+?)\d/) || [])[1] || '', n: x.n, sn: x.sn, pos: s.pos, ket: s.ket, bd: false });
+    Object.assign(x, { n: s.n, sn: s.sn, pos: s.pos, ket: s.ket });
+  } else x.pos = '';
+  x.bd = false;
+}
 function supRow(k, i, x) {
   if (supEdit && supEdit.k === k && supEdit.i === i) {
     return `<div class="it" style="display:block">
@@ -1014,7 +1058,7 @@ function supRow(k, i, x) {
       ${x.sn ? `<span class="sn">SN: ${esc(x.sn)}</span>` : ''}
       ${x.pos ? `<span class="chip ${pc}" style="font-size:10px;padding:2px 7px">${esc(x.pos)}</span>` : ''}
       ${x.ket ? `<span class="sn">${esc(x.ket)}</span>` : ''}
-    </div><button class="more-btn" data-a="sup_edit" data-k="${k}" data-i="${i}">✎</button></div>`;
+    </div>${supBtn(k, i, x)}<button class="more-btn" data-a="sup_edit" data-k="${k}" data-i="${i}">✎</button></div>`;
 }
 
 function supDays(tgl = SUP.tgl) {
@@ -1149,7 +1193,9 @@ function renderModal() {
   const { type, i, j, kind, w, idx } = modal;
   let inner = '';
 
-  if (type === 'mfset') {
+  if (type === 'sup_ready' || type === 'sup_up' || type === 'sup_bd') {
+    inner = supPickForm(modal);
+  } else if (type === 'mfset') {
     inner = mfForm();
   } else if (type === 'meta') {
     inner = `<b>Edit Header Shift</b>
@@ -1408,6 +1454,11 @@ document.addEventListener('click', e => {
     copyTxt(txt).then(ok => { b.textContent = ok ? 'Tersalin ✓' : 'Gagal salin, blok manual'; });
     return;
   }
+  if (a === 'sup_ready') { modal = { type: 'sup_ready', k: d.k, i }; render(); return; }
+  if (a === 'sup_bd') { modal = { type: 'sup_bd', k: d.k, i }; render(); return; }
+  if (a === 'sup_bd_go') { supSetBd(d.k, i, d.v === '1'); modal = null; supSave(); render(); return; }
+  if (a === 'sup_up') { modal = { type: 'sup_up', i }; render(); return; }
+  if (a === 'sup_assign') { supAssign(d.k, i, +d.j); modal = null; supSave(); render(); return; }
   if (a === 'sup_edit') { supEdit = { k: d.k, i }; render(); return; }
   if (a === 'sup_cancel') {
     if (supEdit) { const r = SUP.sec[supEdit.k][supEdit.i]; if (r && !r.u && !r.n && !r.pos) SUP.sec[supEdit.k].splice(supEdit.i, 1); }
