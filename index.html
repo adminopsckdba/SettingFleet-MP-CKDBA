@@ -147,6 +147,18 @@ details .grp{display:grid;gap:6px;margin-top:6px}
 :root.dark .prio-title{color:#6ee7b7}
 .opt-row{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;width:100%}
 .hid{display:none!important}
+/* ===== Mode Desktop: fleet berjajar seperti PDF ===== */
+.d-only,.fsn{display:none}
+body.desk,body.desk .nav{max-width:1500px}
+body.desk .fgrid{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:8px;align-items:start;overflow-x:auto;padding-bottom:6px}
+body.desk .fgrid>.box{grid-column:1/-1}
+body.desk .fgrid .card{margin:0;min-width:0}
+body.desk .fgrid .ld-body{display:block}
+body.desk .fgrid .card:not(.open) .mfp,body.desk .fgrid .chev{display:none}
+body.desk .fgrid .hl-row{gap:4px;font-size:11px;padding-left:6px;padding-right:6px}
+body.desk .fgrid .co-name{white-space:normal;min-width:0}
+body.desk .fgrid .fsn{display:block;font-size:10px;opacity:.65}
+body.desk .fgrid .d-only{display:block;padding:5px 8px;font-weight:700;font-size:12px;text-align:right}
 </style>
 </head>
 <body>
@@ -522,6 +534,9 @@ function shadowPool(kind, w) {
   return pool;
 }
 
+// Pilihan mode disimpan per perangkat; awalnya mengikuti lebar layar
+let desk = window.innerWidth >= 900;
+try { const v = localStorage.getItem('fleet_view'); if (v) desk = v === 'desk'; } catch (e) {}
 function renderFleet() {
   const m = q.toLowerCase();
   const cards = S.l.map((l, i) => {
@@ -530,7 +545,7 @@ function renderFleet() {
     const hasBD = aktifCO !== totalCO;
     const hs = l.h.map((h, j) => ({ h, j })).filter(({ h }) => !m || (h.u + h.n + l.u + l.n).toLowerCase().includes(m));
     if (m && !hs.length) return '';
-    const isOpen = openLoaders.has(i) || !!m;
+    const isOpen = openLoaders.has(i) || (!!m && !desk);
     return `<div class="card ${isOpen ? 'open' : ''}">
       <div class="ld" data-a="tog" data-i="${i}">
         <div class="ld-main">
@@ -548,13 +563,14 @@ function renderFleet() {
         </div>
       </div>
       <div class="ld-body">
-        ${mfPanel(l)}
+        <div class="mfp">${mfPanel(l)}</div>
         ${hs.map(({ h, j }) => `<div class="hl-row ${h.bd ? 'bd' : ''}">
           <span class="co-code">${esc(h.u)}</span>
-          <span class="co-name">${esc(h.n || '-')}${h.pos ? ` <small class="mut">· ${esc(h.pos)}</small>` : ''}</span>${rc(h.n, h.sn)}
+          <span class="co-name">${esc(h.n || '-')}${h.pos ? ` <small class="mut">· ${esc(h.pos)}</small>` : ''}<span class="fsn">${esc(h.sn || '')}</span></span>${rc(h.n, h.sn)}
           <label class="chk"><input type="checkbox" data-k="hbd" data-i="${i}" data-j="${j}" ${h.bd ? 'checked' : ''}>BD</label>
           <button class="more-btn" data-a="hmenu" data-i="${i}" data-j="${j}">···</button>
         </div>`).join('') || `<div class="hl-row"><span class="mut">Belum ada hauler di fleet ini.</span></div>`}
+        <div class="d-only">Total: ${aktifCO}</div>
       </div>
     </div>`;
   }).join('') || `<div class="box"><p class="mut">Belum ada fleet. Upload PDF atau tekan + Tambah Fleet.</p></div>`;
@@ -569,7 +585,7 @@ function renderFleet() {
     ${mfSummary()}
   </div>
   <button class="b bbl wb" style="margin:0 0 8px" data-a="openaddfleet">+ Tambah Fleet (Exca Baru)</button>
-  ${cards}`;
+  <div class="fgrid">${cards}</div>`;
 }
 
 function renderStb() {
@@ -612,6 +628,7 @@ function infoCard(title, key, color) {
     ${a.map((p, i) => `<div class="it"><div class="it-main"><b>${esc(p.n)}</b>${rc(p.n, p.sn)}
       ${p.role ? `<span class="jb ${roleCls(p.role)}">${esc(p.role)}</span>` : ''}
       <span class="sn">SN: ${esc(p.sn || '-')}</span>${p.pos ? `<span class="sn">${esc(p.pos)}</span>` : ''}</div>
+      ${key === 'well' ? `<button class="b bgr" data-a="well2sp" data-i="${i}" style="padding:4px 8px;font-size:11px">→ Spare</button>` : ''}
       <button class="more-btn" data-a="infodel" data-key="${key}" data-i="${i}" title="Hapus">×</button></div>`).join('') || '<p class="mut">Kosong.</p>'}
   </div>`;
 }
@@ -902,7 +919,7 @@ function parseSupportItems(pages) {
         const ti = SUP_SECS.find(s => s[2].test(txt));
         if (ti) { sec = ti[0]; return; }
         if (!sec || A[0].t === 'UNIT') return;
-        const isU = /^[A-Z]{2,4}\d{3,4}$/.test(A[0].t) || (g === cx.length - 1 && /^(D\d{1,2}|WT)$/.test(A[0].t));
+        const isU = /^[A-Z]{2,4}\d{3,4}$/.test(A[0].t) || (g === cx.length - 1 && /^(D\d{1,2}|WT|CG|CC|CD|CP|LB|GD|EX|EXCA)$/.test(A[0].t));
         let i = 0, u = '';
         if (isU) { u = A[0].t; i = 1; }
         else if ((sec === 'well' || sec === 'sia') && A.some(t => NUM.test(t.t))) { const pre = []; while (/^(OHT|777|773\/775|EXCA)$/.test(A[i].t)) pre.push(A[i++].t); u = pre.join(' '); }
@@ -915,6 +932,7 @@ function parseSupportItems(pages) {
         while (i < A.length && A[i].t !== 'XMV') pos.push(A[i++].t);
         while (i < A.length) ket.push(A[i++].t);
         const p = pos.join(' ');
+        if (sec === 'spare' && !sn && /^TRAF+IC/i.test(nm.join(' '))) return; // baris label TRAFIC MAN tanpa orang
         out.sec[sec].push({ u, n: nm.length ? tc(nm.join(' ')) : '', sn, pos: p, ket: ket.join(' ').replace(/\s*-\s*/, ' - '), bd: /\bBD\b/.test(p) });
       });
     });
@@ -1292,6 +1310,7 @@ function renderModal() {
 
 function render() {
   syncClock();
+  document.body.classList.toggle('desk', desk);
   const isDark = document.documentElement.classList.contains('dark');
   const body = tab === 'fleet' ? renderFleet()
     : tab === 'stb' ? renderStb()
@@ -1307,6 +1326,7 @@ function render() {
         ${LOGO ? `<img class="logo" src="${LOGO}" alt="Logo">` : ''}
         <div><h1>SETTING FLEET MP</h1><small>Site DBA · Dept. OPS</small></div>
         <span class="ok" id="ok">${esc(stat || (GAS ? 'Online' : 'Lokal'))}</span>
+        <button class="icon-btn" data-a="view" title="${desk ? 'Mode Mobile' : 'Mode Desktop'}">${desk ? '📱' : '🖥️'}</button>
         <button class="icon-btn" data-a="theme">${isDark ? '☀️' : '🌙'}</button>
       </div>
       <div class="hd-meta">
@@ -1415,6 +1435,10 @@ document.addEventListener('click', e => {
     render(); return;
   }
   if (a === 'r_reset') { rQ = ''; rEqp = ''; rShift1 = ''; rShift2 = ''; render(); return; }
+  if (a === 'view') {
+    desk = !desk; try { localStorage.setItem('fleet_view', desk ? 'desk' : 'mobile'); } catch (err) {}
+    render(); return;
+  }
   if (a === 'theme') {
     document.documentElement.classList.toggle('dark');
     localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -1516,6 +1540,7 @@ document.addEventListener('click', e => {
   else if (a === 'shdel') { S.sh[d.kind][+d.w].splice(+d.idx, 1); }
   else if (a === 'shpick') { modal = { type: 'shpick', kind: d.kind, w: +d.w, idx: +d.idx }; render(); return; }
   else if (a === 'shpick_go') { S.sh[d.kind][+d.w][+d.idx].rep = d.n; modal = null; }
+  else if (a === 'well2sp') { const w = S.well.splice(+d.i, 1)[0]; if (w) S.sp.push({ n: w.n, sn: w.sn || '', role: w.role || '773/775' }); }
   else if (a === 'infodel') { S[d.key].splice(+d.i, 1); }
   else if (a === 'copy' || a === 'copysh') {
     const txt = a === 'copy' ? wa() : waShadow();
@@ -1662,11 +1687,11 @@ function parseItems(pages, prevTgl) {
       else if (sec === 'sia') SIA.push({ n, sn, role, pos });
     });
   });
-  const wsUnique = [...new Set(WS)];
-  const wsSet = new Set(wsUnique);
-  L.forEach(l => {
-    l.h = l.h.filter(h => !wsSet.has(h.u));
-  });
+  // Unit dobel (ada di fleet dan di daftar WS/BD): kolom fleet yang dipakai
+  const inFleet = new Set(L.flatMap(l => l.h.map(h => h.u)));
+  const dobel = [...new Set(WS)].filter(u => inFleet.has(u));
+  const wsUnique = [...new Set(WS)].filter(u => !inFleet.has(u));
+  if (dobel.length) warn.push('Dobel di fleet & WS/BD, dipakai di fleet: ' + dobel.join(', '));
   return { hari, tgl, sh, txt, L, SP, WS: wsUnique, STB, SIA, TM, WELL, warn };
 }
 
